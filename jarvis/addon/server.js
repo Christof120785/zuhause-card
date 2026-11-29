@@ -66,6 +66,25 @@ function spokenPart(md) {
   return first.replace(/[*_`#>|]/g, '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 400);
 }
 
+// Piper über die Home-Assistant-API: erst URL holen, dann die Audiodatei
+function core(method, p, body) {
+  return new Promise((resolve, reject) => {
+    const data = body ? Buffer.from(JSON.stringify(body)) : null;
+    const r = http.request({ host: 'supervisor', path: '/core' + p, method, timeout: 30000,
+      headers: Object.assign({ Authorization: 'Bearer ' + process.env.SUPERVISOR_TOKEN }, data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {}) }, (res) => {
+      const chunks = []; res.on('data', (c) => chunks.push(c));
+      res.on('end', () => res.statusCode < 300 ? resolve({ buf: Buffer.concat(chunks), type: res.headers['content-type'] || 'audio/mpeg' }) : reject(new Error('HTTP ' + res.statusCode)));
+    });
+    r.on('error', reject); r.on('timeout', () => r.destroy(new Error('Zeitüberschreitung')));
+    if (data) r.write(data); r.end();
+  });
+}
+async function tts(text, voice) {
+  const u = await core('POST', '/api/tts_get_url', { engine_id: 'tts.piper', message: text, language: 'de_DE', options: { voice } });
+  const j = JSON.parse(u.buf.toString());
+  return core('GET', j.path);
+}
+
 function send(res, code, body, type) {
   res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -102,6 +121,17 @@ const server = http.createServer((req, res) => {
       send(res, 200, { ok: true, text: r.text, speak: spokenPart(r.text), ask: state.pending, wrote: allowWrite });
     });
     return;
+  }
+  // Sprachausgabe über Piper (Home Assistant TTS), Audio wird durchgereicht
+  if (req.method === 'GET' && url === '/api/tts') {
+    const q = new URLSearchParams(req.url.split('?')[1] || '');
+    const text = String(q.get('text') || '').slice(0, 600).trim();
+    const voice = /^de_DE-[a-z_]+-(x_low|low|medium|high)$/.test(q.get('voice') || '') ? q.get('voice') : 'de_DE-thorsten-high';
+    if (!text) return send(res, 400, { error: 'Kein Text' });
+    return tts(text, voice).then((a) => {
+      res.writeHead(200, { 'Content-Type': a.type, 'Cache-Control': 'no-store', 'Content-Length': a.buf.length });
+      res.end(a.buf);
+    }).catch((e) => send(res, 502, { error: 'Sprachausgabe nicht verfügbar: ' + e.message }));
   }
   if (req.method === 'GET') {
     const f = url === '/' ? 'index.html' : url.replace(/^\/+/, '');

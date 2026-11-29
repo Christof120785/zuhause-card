@@ -6,7 +6,7 @@
 <title>Jarvis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Exo+2:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Jarvis v0.2 – Gespräch und Kern im Mittelpunkt, Haus nur als Knopf. Immer dunkel (HUD). */
+/* Jarvis v0.4 – Stimme über Piper, Handy-Ansicht als App (Gespräch füllt den Bildschirm). Immer dunkel (HUD). */
 :root{
   --void:#03080f; --deep:#071526; --glass:rgba(10,40,66,.42); --line:rgba(95,214,255,.28);
   --cyan:#5fd6ff; --ice:#c9f3ff; --dim:#6f98b3; --amber:#ffb547; --red:#ff5d6c; --green:#5dffb0;
@@ -142,13 +142,34 @@ button{font:inherit}
   .house span{display:none}
   .composer{position:sticky;bottom:0;background:rgba(5,16,28,.96)}
 }
+.vsel{background:var(--void);font-size:11px;padding:6px 8px;appearance:auto}
+.vsel option{background:var(--deep);color:var(--ice)}
+/* Handy: wie eine App, Gespräch füllt den Bildschirm, Kern klein oben */
+@media (max-width:700px){
+  body{background-attachment:scroll}
+  .panel,.sheet{backdrop-filter:none}
+  .wrap{height:100vh;height:100dvh;min-height:0;padding-block:6px 0}
+  .top{padding-bottom:6px;gap:8px}
+  .main{display:flex;flex-direction:column;gap:8px;margin-top:6px;flex:1;min-height:0}
+  .core{flex:0 0 auto;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 12px}
+  .state{width:100%;font-size:10px;letter-spacing:.2em}
+  #reactor{width:84px;max-width:84px}
+  .greet{text-align:left}.greet h1{font-size:18px}.greet p{display:none}
+  .microw{width:100%;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:0}
+  .mic{width:58px;height:58px}.mic svg{width:18px;height:18px}
+  .talk{flex:1;min-height:0;max-height:none}
+  .log{flex:1;min-height:0;overflow-y:auto;max-height:none;-webkit-overflow-scrolling:touch;scroll-behavior:auto}
+  .composer{position:static;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(5,16,28,.96)}
+  .chips{flex-wrap:nowrap;overflow-x:auto}.chip{white-space:nowrap}
+  .note{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="ver" title="Versionsnummer der Jarvis-Seite">v0.3</span>
+    <span class="ver" title="Versionsnummer der Jarvis-Seite">v0.4</span>
     <div class="logo">J·A·R·V·I·S</div>
     <div class="sub">Claude Code · per Sprache</div>
     <div class="sp"></div>
@@ -176,6 +197,14 @@ button{font:inherit}
           <span id="micTxt">SPRECHEN</span>
         </button>
         <button class="ghost" id="replay" title="Neues Gespräch beginnen">NEU ↻</button>
+        <select class="ghost vsel" id="vsel" aria-label="Stimme">
+          <option value="de_DE-thorsten-high|0.92">Thorsten tief</option>
+          <option value="de_DE-thorsten-high|1">Thorsten</option>
+          <option value="de_DE-karlsson-low|1">Karlsson</option>
+          <option value="de_DE-thorsten_emotional-medium|1">Thorsten emotional</option>
+          <option value="de_DE-pavoque-low|1">Pavoque</option>
+          <option value="browser|1">Browser-Stimme</option>
+        </select>
       </div>
     </section>
 
@@ -199,11 +228,14 @@ button{font:inherit}
 <script>
 (function(){
   /* ---------- Kern ---------- */
-  var c=document.getElementById('reactor'),x=c.getContext('2d'),W=c.width,C=W/2,t=0;
+  var c=document.getElementById('reactor'),x=c.getContext('2d'),W=1040,C=W/2,t=0;
+  var LITE=matchMedia('(max-width:700px), (pointer:coarse)').matches,frame=0;
+  function fit(){var w=c.getBoundingClientRect().width||300,px=Math.max(64,Math.round(w*Math.min(window.devicePixelRatio||1,LITE?1.5:2)));if(c.width!==px){c.width=c.height=px}x.setTransform(px/W,0,0,px/W,0,0)}
+  fit();window.addEventListener('resize',fit);
   var mode='idle',talk=0,listen=0;
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var parts=[];for(var i=0;i<90;i++)parts.push({a:Math.random()*6.283,r:150+Math.random()*300,s:(Math.random()*.004+.001)*(Math.random()<.5?-1:1),z:Math.random()*2+.5});
-  function ring(r,w,a0,len,col,glow){x.beginPath();x.arc(C,C,r,a0,a0+len);x.lineWidth=w;x.strokeStyle=col;x.shadowColor=glow||col;x.shadowBlur=18;x.stroke();x.shadowBlur=0}
+  var parts=[];for(var i=0;i<(LITE?30:90);i++)parts.push({a:Math.random()*6.283,r:150+Math.random()*300,s:(Math.random()*.004+.001)*(Math.random()<.5?-1:1),z:Math.random()*2+.5});
+  function ring(r,w,a0,len,col,glow){x.beginPath();x.arc(C,C,r,a0,a0+len);x.lineWidth=w;x.strokeStyle=col;x.shadowColor=glow||col;x.shadowBlur=LITE?0:18;x.stroke();x.shadowBlur=0}
   function draw(){
     x.clearRect(0,0,W,W);
     var think=mode==='think'?1:0;
@@ -220,7 +252,7 @@ button{font:inherit}
     /* Wellenring: Zuhören (amber) oder Sprechen (cyan) */
     if(listen||talk>.05){x.beginPath();for(var p=0;p<=180;p++){var a=p/180*6.283,amp=(listen?18:26)*(listen||talk)*(.5+.5*Math.sin(a*7+t*8)*Math.sin(a*3-t*5));
         var r=245+amp;var px=C+Math.cos(a)*r,py=C+Math.sin(a)*r;p?x.lineTo(px,py):x.moveTo(px,py)}
-      x.closePath();x.lineWidth=2.5;x.strokeStyle=listen?'rgba(255,181,71,.85)':'rgba(201,243,255,.8)';x.shadowColor=x.strokeStyle;x.shadowBlur=16;x.stroke();x.shadowBlur=0}
+      x.closePath();x.lineWidth=2.5;x.strokeStyle=listen?'rgba(255,181,71,.85)':'rgba(201,243,255,.8)';x.shadowColor=x.strokeStyle;x.shadowBlur=LITE?0:16;x.stroke();x.shadowBlur=0}
     for(var m=0;m<72;m++){var a2=m*.0873+t*.08,r1=268,r2=m%6?278:292;x.beginPath();x.moveTo(C+Math.cos(a2)*r1,C+Math.sin(a2)*r1);x.lineTo(C+Math.cos(a2)*r2,C+Math.sin(a2)*r2);x.strokeStyle='rgba(95,214,255,.45)';x.lineWidth=2;x.stroke()}
     ring(335,1.5,t*.15,5.2,'rgba(95,214,255,.35)');
     ring(400,6,-t*.12,.9,'rgba(95,214,255,.5)');ring(400,6,-t*.12+3.14,.9,'rgba(95,214,255,.5)');
@@ -228,7 +260,8 @@ button{font:inherit}
     ring(470,1,0,6.283,'rgba(95,214,255,.15)');
     parts.forEach(function(q){q.a+=q.s*(1+talk*3+think*2);x.fillStyle='rgba(160,230,255,.7)';x.fillRect(C+Math.cos(q.a)*q.r,C+Math.sin(q.a)*q.r,q.z*2,q.z*2)});
   }
-  function loop(){t+=.016;if(mode!=='speak')talk=Math.max(0,talk-.02);draw();if(!still)requestAnimationFrame(loop)}
+  function loop(){if(!still)requestAnimationFrame(loop);if(document.hidden)return;frame++;if(LITE&&frame%2)return;
+    t+=LITE?.032:.016;if(mode!=='speak')talk=Math.max(0,talk-(LITE?.04:.02));draw()}
   loop();
 
   var st=document.getElementById('state');
@@ -245,12 +278,27 @@ button{font:inherit}
 
   /* ---------- Stimme ---------- */
   var voiceOn=true,vb=document.getElementById('voice');
-  vb.addEventListener('click',function(){voiceOn=!voiceOn;vb.setAttribute('aria-pressed',voiceOn);vb.textContent=voiceOn?'STIMME AN':'STIMME AUS';if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}});
-  var userActed=true;
+  vb.addEventListener('click',function(){voiceOn=!voiceOn;vb.setAttribute('aria-pressed',voiceOn);vb.textContent=voiceOn?'STIMME AN':'STIMME AUS';if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}}});
+  var userActed=true,vsel=document.getElementById('vsel'),au=new Audio(),unlocked=false;
+  try{var sv=localStorage.getItem('jarvis_voice');if(sv)vsel.value=sv}catch(e){}
+  vsel.addEventListener('change',function(){try{localStorage.setItem('jarvis_voice',vsel.value)}catch(e){}speak('Sehr wohl, Christof. So klinge ich jetzt.')});
+  /* Handy: Audio beim ersten Antippen freischalten, sonst blockiert der Browser die Wiedergabe */
+  document.addEventListener('pointerdown',function(){if(unlocked)return;unlocked=true;
+    au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})},{capture:true});
   function speak(text,done){
     setMode('speak');
     var ms=Math.min(6000,900+text.length*45);
-    var fin=function(){if(mode==='speak')setMode('idle');done&&done()};
+    var ended=false,fin=function(){if(ended)return;ended=true;if(mode==='speak')setMode('idle');done&&done()};
+    var vv=(vsel.value||'').split('|');
+    if(voiceOn&&vv[0]!=='browser'){
+      try{speechSynthesis.cancel()}catch(e){}
+      au.onended=fin;au.onerror=function(){browserSay(text,fin,ms)};
+      au.src='api/tts?voice='+encodeURIComponent(vv[0])+'&text='+encodeURIComponent(text);
+      au.preservesPitch=false;au.mozPreservesPitch=false;au.webkitPreservesPitch=false;au.playbackRate=+vv[1]||1;
+      var pp=au.play();if(pp&&pp.catch)pp.catch(function(){browserSay(text,fin,ms)});
+      return}
+    browserSay(text,fin,ms)}
+  function browserSay(text,fin,ms){
     if(voiceOn&&userActed&&'speechSynthesis' in window){
       try{var u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=1.02;u.pitch=.9;
         var v=speechSynthesis.getVoices().filter(function(v){return /^de/i.test(v.lang)});if(v.length)u.voice=v[0];
@@ -320,7 +368,7 @@ button{font:inherit}
     jarvis('<p class="err">'+esc(msg)+'</p>');setMode('idle');micUi(false)}
   function listenOnce(){
     if(!SR||!window.isSecureContext)return explainNoMic();
-    try{speechSynthesis.cancel()}catch(e){}
+    try{speechSynthesis.cancel()}catch(e){}try{au.pause()}catch(e){}
     stopWake();rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;
     var final='';micUi(true);setMode('listen');
     rec.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;final=t;st.textContent='HÖRT ZU · '+t.toUpperCase().slice(-40)};
