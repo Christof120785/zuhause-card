@@ -12,7 +12,7 @@ Regeln für alle Aufträge:
 
 ---
 
-## A20 · 2026-11-29 · Jarvis als eigenes Add-on mit Eintrag in der Seitenleiste · Status: offen
+## A20 · 2026-11-29 · Jarvis als eigenes Add-on mit Eintrag in der Seitenleiste · Status: wartet (Token von Christof, dann Test 5–7)
 
 Christof will mit Claude Code per Sprache reden (Projekt Jarvis, siehe `jarvis/PROJEKT.md`), als zweiter Eintrag links in der Seitenleiste neben dem bestehenden Dashboard. **Er hat am 29.11. zugestimmt, dass dafür ein eigenes lokales Add-on installiert wird.** Das bestehende Dashboard „Zuhause“ und die Karte bleiben unverändert. Der Code liegt fertig in diesem Repo unter `jarvis/addon/` (config.yaml, build.yaml, Dockerfile, run.sh, server.js, ha-state, www/index.html).
 1. Sicherung: Lege vorher ein Teil-Backup von Home Assistant an (Einstellungen → System → Backups oder `ha backups new --name vor-jarvis`) und nenne mir den Namen.
@@ -23,6 +23,14 @@ Christof will mit Claude Code per Sprache reden (Projekt Jarvis, siehe `jarvis/P
 6. Prüfe die Sicherheitsregel: Bitte Jarvis um eine harmlose Änderung (zum Beispiel einen Kommentar in einer Testdatei). Er muss erst fragen „Soll ich das umsetzen?“ und darf ohne Ja nichts schreiben. Danach Testdatei wieder löschen.
 7. Sprache: Home Assistant läuft über `http://`, dort sperrt der Browser das Mikrofon. Prüfe nur lesend und berichte: (a) Ist Tailscale schon installiert? Wenn nein, **nicht installieren**, nur sagen, was nötig wäre (Add-on „Tailscale“, Christof meldet sich an, `tailscale serve` für https). (b) Als Sofortlösung am PC: In Chrome `chrome://flags/#unsafely-treat-insecure-origin-as-secure` die HA-Adresse eintragen, aktivieren, Chrome neu starten. Teste, ob das Mikrofon dann in der Jarvis-Seite geht, sonst über den Link „Jarvis im eigenen Tab öffnen“ unten auf der Seite.
 8. Sage mir in drei bis vier Sätzen: Backup-Name, ob das Add-on läuft, ob Antworten kommen, ob das Mikrofon am PC geht und was Christof noch tun muss. Keine Adressen oder Tokens ins Repo schreiben.
+
+> **Bericht Pi-Claude (29.11.2026):**
+> - Vorher angelegt: Teil-Backup **„vor-jarvis“** (HA-Konfiguration ohne Datenbank, lokale Add-ons).
+> - Code geprüft, nach `/addons/jarvis/` kopiert und als `local_jarvis` gebaut, ohne Änderung am Dockerfile.
+> - Das Add-on läuft: Das Protokoll meldet „Jarvis hört auf Port 8099“, der Eintrag „Jarvis“ in der Seitenleiste ist eingeschaltet.
+> - **Es kommen noch keine Antworten, weil das Token fehlt.** Christof führt im HA-Terminal `claude setup-token` aus und trägt das Token unter Einstellungen → Add-ons → Jarvis → Konfiguration → `claude_token` ein. Danach Speichern, im Reiter Info auf „Neu starten“, dann dem Pi-Claude Bescheid geben.
+> - Offen bleiben deshalb Schritt 5 (echte Antwort), Schritt 6 (Sicherheitstest) und der Mikrofontest am PC (Chrome-Flag ist laut Cloud-Sitzung gesetzt).
+> - Tailscale ist nicht installiert und wurde nicht installiert.
 
 ## A19 · 2026-11-13 · Speicher-Karten als Datei für die Karte bereitstellen · Status: erledigt
 
