@@ -1,42 +1,35 @@
-# Projekt Jarvis (Übergabe, Stand 26.11.2026)
+# Projekt Jarvis (Übergabe, Stand 29.11.2026)
 
-> **Für eine Cloud-Sitzung (Repo zuhause-card):** Du hast keinen Zugriff auf den Pi und `/config`. Das Original liegt auf dem Pi unter `/config/jarvis/`, die Vorschau v1 hier unter `jarvis/vorschau-v1.html`. Schritt 1 (Vorschau v2) geht ohne Pi: Baue sie als Artifact. Alles, was auf dem Pi laufen muss (Dienst, Tailscale, Home Assistant), macht die Pi-Sitzung von Claude Code. Dieses Repo ist **öffentlich**: keine Passwörter, Tokens, Adressen oder privaten Daten hineinschreiben. `card.js` und `zuhause-card.js` nicht anfassen, die Karte lädt live von hier.
+> **Für die Jarvis-Sitzung:** Dieses Repo ist **öffentlich**. Keine Passwörter, Tokens, Adressen oder privaten Daten hineinschreiben. `card.js` und `zuhause-card.js` (die Haus-Karte) nicht anfassen, die Karte lädt live von hier. Für den Pi und Home Assistant ist die Pi-Sitzung von Claude Code zuständig.
 
-Parallelprojekt neben dem Haus-Home-Assistant. **Der bestehende Home Assistant bleibt unangetastet**, bis Christof einzelnen Schritten ausdrücklich zustimmt.
+## Neue Richtung (29.11.): Jarvis wird ein PC-Projekt
+Christof will einen echten Alltags-Assistenten: per Sprache mit Claude reden wie im Chat, Dinge lösen, programmieren und **auf dem PC den Alltag managen (Termine, Mails usw.)**. Das Haus ist nur ein Teil davon. Als Anregung hat er diesen Artikel geschickt: https://medium.com/@hetkakadiya8917/what-is-jarvis-how-to-make-a-jarvis-iron-man-jarvis-ai-desktop-voice-assistant-python-878d467e470f (ein einfaches Python-Beispiel für einen Desktop-Assistenten, technisch veraltet, aber die Richtung stimmt).
 
-## Was Christof will
-- **Er will mit Claude selbst sprechen**, mit Stimme, Optik und Ansprache wie Jarvis aus Iron Man. Gemeint ist nicht ein HA-Sprachassistent mit Claude dahinter, sondern Claude Code (also „du“), das zuhört, antwortet, Fragen beantwortet und **programmiert**, so wie im Chat, nur per Sprache, ähnlich wie „Hey Google“.
-- Das Home-Assistant-Dashboard soll **nebenbei** aufrufbar sein, als Knopf oder Sprachbefehl („Jarvis, zeig mir das Haus“).
-- Erste Version für **PC und Handy** (Browser), danach weitersehen.
-- Optik: Iron-Man-HUD (leuchtender Kern, Ringe, Cyan auf Dunkelblau, Datenpaneele). Den Stil nachempfinden, nichts aus dem Film übernehmen (kein Marvel-Logo, kein Originaldesign).
-- Ansprache: Jarvis redet Christof mit Namen an, höflich-trocken wie ein Butler, auf Deutsch.
+Erkenntnis: Der Home-Assistant-Pi ist dafür der falsche Ort. Er ist abgeschottet (kein Zugriff auf Mail, Kalender oder Desktop) und zu schwach für natürliche Stimmen, und Basteleien gefährden das laufende Haus.
 
-## Stand
-- **Vorschau v1** (HUD mit Beispielwerten, noch Haus-Paneele im Vordergrund):
-  - Artifact: https://claude.ai/artifact/Hp34BC1u9R82MmAm9z8LQk
-  - Datei: /config/jarvis/vorschau-v1.html
-  - Christof fand die Richtung gut, will den Fokus aber auf das Gespräch mit Claude legen statt auf Haus-Daten.
-- **Noch nichts installiert, nichts an HA geändert.**
-
-## Geplante Architektur (Vorschlag, noch nicht freigegeben)
-1. **Jarvis-Seite** (PC und Handy): Kern und Gespräch groß, Haus nur als Knopf. Darunter steht die letzte Antwort als Text oder Code.
-2. **Sprache zu Text:** Web Speech API im Browser (Chrome, de-DE). Am PC kann sie bei offener Seite auf „Hey Jarvis“ hören. Am Handy öffnet ein Symbol auf dem Startbildschirm Jarvis direkt im Zuhörmodus. Echtes „Hey Jarvis“ im Hintergrund wie bei Google geht für Fremd-Apps nicht; das ist Christof so erklärt.
-3. **Gehirn:** Ein kleiner Dienst auf dem Pi nimmt den Text an und reicht ihn an Claude Code im Headless-Modus weiter (`claude -p`, Sitzung fortsetzen, Arbeitsordner /config). Das läuft über Christofs bestehendes Claude-Konto, ohne eigenen API-Schlüssel; vorher prüfen.
-4. **Text zu Sprache:** Kurze gesprochene Zusammenfassung über `speechSynthesis` im Browser oder Piper. Code und Tabellen erscheinen nur auf dem Bildschirm.
-5. **HTTPS:** Das Browser-Mikrofon braucht HTTPS. Vorschlag ist das kostenlose **Tailscale** (HTTPS-Zertifikat, auch von unterwegs). Das ist eine Installation und braucht Christofs OK. Nabu Casa scheidet aus, Christof will keine Abos.
-6. **Sicherheit:**
-   - eigener Login
-   - Jarvis fragt vor jeder Änderung laut nach („Soll ich das umsetzen?“)
-   - alle Regeln aus CLAUDE.md und dem Gedächtnis gelten: Backups, nichts löschen ohne Rücksprache, keine Passwörter in Dateien
-
-## Nächste Schritte (von Christof noch zu bestätigen)
-1. Vorschau v2: Gespräch und Kern im Mittelpunkt, Haus als Knopf, Beispiel-Unterhaltung, in der Jarvis etwas programmiert. Als grafisches Artifact, keine Textskizze.
-2. Nur lesend prüfen, wie ein Dienst im Claude-Code-Add-on vom Heimnetz erreichbar wäre (Ports, Ingress) oder ob ein eigenes kleines Add-on nötig ist.
-3. Entscheidungen von Christof einholen: Tailscale, Ort der Seite, Login.
-
-## Regeln von Christof, die auch hier gelten
+**Christofs Vorgaben**
+- Windows-PC, Browser **Chrome** (er will in Chrome bleiben, nicht Edge). Zweites Gerät: Handy (Android).
+- Optik und Ansprache **so nah wie möglich am Film-Jarvis**: HUD mit leuchtendem Kern und Ringen, Cyan auf Dunkelblau. Spricht Christof mit Namen an, höflich und trocken wie ein Butler, auf Deutsch. Den Stil nachempfinden, nichts aus dem Film übernehmen (kein Marvel-Logo).
+- **Stimme:** Die Piper-Stimmen (Thorsten, Karlsson usw.) findet er „absolut gruselig und extrem künstlich“, also nicht nehmen. Er will eine natürliche Stimme, so nah wie möglich am Original. **Grenze:** Die Stimmen von Paul Bettany und des deutschen Synchronsprechers dürfen nicht geklont oder nachgebaut werden. Möglich ist eine eigene Stimme im gleichen Charakter (männlich, ruhig, kultiviert, leicht ironisch), zum Beispiel eine hochwertige Neural-Stimme am PC.
+- Keine Abos, nichts ungefragt installieren. Zugangsdaten trägt Christof selbst ein.
+- Vor sichtbaren Änderungen eine **grafische Vorschau** (Artifact), keine Textskizze. Versionsnummer oben links und nach jeder Änderung nennen.
 - Antworten auf Deutsch, kurz und klar.
-- Vor sichtbaren Änderungen eine grafische Vorschau zeigen.
-- Nichts ungefragt installieren, keine Abos.
-- Versionsnummer nennen; die Jarvis-Seite bekommt eine eigene Versionsnummer oben links.
-- Keine Passwörter, Schlüssel oder Adressen in Dateien schreiben.
+
+**Vorschlag für den Aufbau (mit Christof abstimmen)**
+1. Ein eigenes PC-Programm bzw. eine lokale Web-App auf dem PC mit der HUD-Optik aus `vorschau-v2.html` bzw. `addon/www/index.html`.
+2. Sprache rein: Mikrofon am PC. Auf `localhost` braucht das Browser-Mikrofon kein HTTPS. „Hey Jarvis“ bei offener Seite oder per Tastenkürzel.
+3. Gehirn: Claude Code bzw. das Claude Agent SDK lokal auf dem PC, mit Christofs Claude-Konto. Dazu Zugriff auf Mail und Kalender über Konnektoren oder MCP. Vor jeder Änderung und vor jedem Senden fragt Jarvis nach („Soll ich das umsetzen?“).
+4. Sprache raus: natürliche Neural-Stimme, die der PC erzeugt und die in Chrome abgespielt wird.
+5. Haus nebenbei: Home-Assistant-Schnittstelle (REST oder Websocket) mit eigenem Benutzer bzw. Token, das Christof selbst anlegt.
+6. Später das Handy.
+
+## Was bisher entstanden ist
+- `vorschau-v1.html` und `vorschau-v2.html`: grafische Vorschauen (v2 stellt Gespräch und Kern in den Mittelpunkt, das Haus ist nur ein Knopf).
+- `addon/`: Home-Assistant-Add-on „Jarvis“ v0.4, läuft auf dem Pi in der Seitenleiste (Auftrag A20).
+  - Funktioniert: Claude Code headless, liest Zustände mit `ha-state`, fragt vor Änderungen. Der Sicherheitstest steht noch aus.
+  - Stimme über Piper und Handy-Ansicht als App sind eingebaut. Das Mikrofon geht dort nur mit HTTPS oder einer Chrome-Flag.
+  - Das Add-on bleibt vorerst stehen. Ob es gelöscht wird, entscheidet Christof.
+- Server-Code und Oberfläche aus `addon/` lassen sich für die PC-Version wiederverwenden: `server.js` startet Claude Code mit `--resume`, erkennt die Bestätigungsfrage und gibt Schreibrechte erst nach dem Ja.
+
+## Nächster Schritt
+Mit Christof klären, wo das PC-Projekt liegt (eigenes Repo oder Ordner auf dem PC) und ob Claude Code dafür lokal auf seinem PC laufen soll. Danach eine grafische Vorschau für die PC-Version mit Alltagsfunktionen: Termine heute, ungelesene Mails, Gespräch, Haus-Knopf.
