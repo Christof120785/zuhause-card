@@ -1,0 +1,19 @@
+{
+  "user": { "name": "Christof", "anrede": "Sir", "sprache": "de-DE" },
+  "server": { "port": 8765 },
+  "llm": { "modell_schnell": "claude-haiku-5-5", "modell_stark": "claude-sonnet-5-5", "max_tokens": 1024 },
+  "tts": { "anbieter": "elevenlabs", "voice_id": "", "modell": "eleven_flash_v2_5" },
+  "wetter": { "ort": "Klein Schneen", "lat": null, "lon": null },
+  "autostart": {
+    "programme": [],
+    "webseiten": [],
+    "spotify": "",
+    "klatschen": { "schwelle": 0.35, "min_abstand_s": 0.3, "max_abstand_s": 1.0 }
+  },
+  "dateien": { "lesbar": [] },
+  "kalender": {
+    "firma": { "art": "microsoft", "konto": "" },
+    "privat": { "art": "google", "konto": "" }
+  },
+  "homeassistant": { "url": "http://homeassistant.local:8123" }
+}
