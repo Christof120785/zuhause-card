@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bash
+# Nur lesen: ha-state            -> alle Zustände (kurz)
+#            ha-state <entity_id> -> ein Zustand mit Attributen
+H="Authorization: Bearer ${SUPERVISOR_TOKEN}"
+if [ -n "$1" ]; then curl -s -H "$H" "http://supervisor/core/api/states/$1"
+else curl -s -H "$H" http://supervisor/core/api/states | jq -r '.[] | "\(.entity_id)\t\(.state)\t\(.attributes.unit_of_measurement // "")\t\(.attributes.friendly_name // "")"'
+fi

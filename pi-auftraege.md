@@ -12,6 +12,18 @@ Regeln für alle Aufträge:
 
 ---
 
+## A20 · 2026-11-29 · Jarvis als eigenes Add-on mit Eintrag in der Seitenleiste · Status: offen
+
+Christof will mit Claude Code per Sprache reden (Projekt Jarvis, siehe `jarvis/PROJEKT.md`), als zweiter Eintrag links in der Seitenleiste neben dem bestehenden Dashboard. **Er hat am 29.11. zugestimmt, dass dafür ein eigenes lokales Add-on installiert wird.** Das bestehende Dashboard „Zuhause“ und die Karte bleiben unverändert. Der Code liegt fertig in diesem Repo unter `jarvis/addon/` (config.yaml, build.yaml, Dockerfile, run.sh, server.js, ha-state, www/index.html).
+1. Sicherung: Lege vorher ein Teil-Backup von Home Assistant an (Einstellungen → System → Backups oder `ha backups new --name vor-jarvis`) und nenne mir den Namen.
+2. Kopiere den Ordner `jarvis/addon/` aus dem Repo (Branch `main`) nach `/addons/jarvis/` (lokale Add-ons; per Samba-Freigabe „addons“ oder Terminal). Ist `/addons` aus deiner Umgebung nicht erreichbar, sage mir das und nenne den einfachsten Weg (zum Beispiel Samba-Add-on oder Christof kopiert den Ordner von Hand), statt etwas anderes umzubauen.
+3. Einstellungen → Add-ons → Add-on-Store → oben rechts ⋮ → „Nach Updates suchen“. Unter „Lokale Add-ons“ erscheint „Jarvis“. Installieren (baut einige Minuten, lädt Claude Code per npm). Bricht der Bau ab, behebe den Fehler im Dockerfile, schreibe die Änderung auch in dein Ergebnis und sag mir, was du geändert hast.
+4. Claude-Zugang ohne API-Schlüssel: Christof führt im Terminal `claude setup-token` aus (meldet sich mit seinem Claude-Konto an) und trägt das Token **selbst** in den Add-on-Optionen bei `claude_token` ein. Du schreibst das Token nirgendwo hin. Sag ihm genau, wo er klicken muss.
+5. Im Add-on „In der Seitenleiste anzeigen“ einschalten und starten. Links erscheint „Jarvis“. Prüfe im Add-on-Protokoll „Jarvis hört auf Port 8099“ und tippe auf der Seite einmal „Wie warm ist es draußen?“. Die Antwort muss mit echten Werten kommen (Jarvis liest Zustände mit `ha-state`).
+6. Prüfe die Sicherheitsregel: Bitte Jarvis um eine harmlose Änderung (zum Beispiel einen Kommentar in einer Testdatei). Er muss erst fragen „Soll ich das umsetzen?“ und darf ohne Ja nichts schreiben. Danach Testdatei wieder löschen.
+7. Sprache: Home Assistant läuft über `http://`, dort sperrt der Browser das Mikrofon. Prüfe nur lesend und berichte: (a) Ist Tailscale schon installiert? Wenn nein, **nicht installieren**, nur sagen, was nötig wäre (Add-on „Tailscale“, Christof meldet sich an, `tailscale serve` für https). (b) Als Sofortlösung am PC: In Chrome `chrome://flags/#unsafely-treat-insecure-origin-as-secure` die HA-Adresse eintragen, aktivieren, Chrome neu starten. Teste, ob das Mikrofon dann in der Jarvis-Seite geht, sonst über den Link „Jarvis im eigenen Tab öffnen“ unten auf der Seite.
+8. Sage mir in drei bis vier Sätzen: Backup-Name, ob das Add-on läuft, ob Antworten kommen, ob das Mikrofon am PC geht und was Christof noch tun muss. Keine Adressen oder Tokens ins Repo schreiben.
+
 ## A19 · 2026-11-13 · Speicher-Karten als Datei für die Karte bereitstellen · Status: erledigt
 
 Die Home-Assistant-Ansicht mit den Speicher-Auswertungen (Spalten „Übersicht“ mit Erspart/Bezahlt und „Zähler und Preise“, „Anker Solix“ mit Geladen pro Tag, Entladen pro Tag, Ladekurve, Entladekurve, und „Marstek B2500“ mit Geladen pro Tag, Entladen pro Tag, Ladekurve (Module) usw.) soll direkt im Reiter Energie der Dashboard-Karte stehen, unter „Erzeugung und Verbrauch“. Die Karte lädt dafür eine Datei und zeigt die darin stehenden Home-Assistant-Karten selbst an (ab Version 2.48.0).
