@@ -19,7 +19,7 @@ function zuhauseLocal() {
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.26';
+const VERSION = '2.48.27';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -2496,7 +2496,7 @@ class ZuhauseCard extends HTMLElement {
         });
         if (Object.keys(fix).length) { (this._sysRen = this._sysRen || {})[a.slug] = { fix, options: info.options, name: a.name }; }
         if (a.state !== 'started') bad.push(`App „${a.name}“ läuft nicht <button data-sysfix="start|${a.slug}">Starten</button>`);
-        if (info.watchdog === false) { hint.push(`App „${a.name}“: Watchdog ist aus <small>(bei einem Absturz startet sie nicht neu)</small>`); (this._sysWd = this._sysWd || new Set()).add(a.slug); }
+        if (info.watchdog === false && !/^(local_jarvis|core_piper)$/.test(a.slug)) { hint.push(`App „${a.name}“: Watchdog ist aus <small>(bei einem Absturz startet sie nicht neu)</small>`); (this._sysWd = this._sysWd || new Set()).add(a.slug); }
       }
       // Integrationen mit Fehler
       const ce = await h.callWS({ type: 'config_entries/get' }).catch(() => []);
