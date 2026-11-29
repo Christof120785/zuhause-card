@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JARVIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="/static/hud.css">
+</head>
+<body>
+<div class="hud">
+
+  <header class="leiste">
+    <span class="ver">v0.6</span>
+    <span class="logo">J·A·R·V·I·S</span>
+    <span class="sp"></span>
+    <span class="dienst" id="dLLM"><i></i>CLAUDE</span>
+    <span class="dienst" id="dTTS"><i></i>STIMME</span>
+    <span class="dienst" id="dKAL" data-spaeter="1"><i></i>KALENDER</span>
+    <span class="dienst" id="dMAIL" data-spaeter="1"><i></i>MAIL</span>
+  </header>
+
+  <aside class="spalte links">
+    <section class="feld">
+      <h2>Zeit</h2>
+      <div class="uhr" id="uhr">--:--</div>
+      <div class="klein" id="datum">—</div>
+    </section>
+    <section class="feld" data-spaeter="1">
+      <h2>Wetter</h2>
+      <div class="gross" id="temp">—</div>
+      <div class="klein" id="wetterOrt">kommt in Etappe 4</div>
+    </section>
+    <section class="feld" data-spaeter="1">
+      <h2>System</h2>
+      <div class="zeile"><span>CPU</span><b id="cpu">—</b></div>
+      <div class="balken"><i id="cpuB" style="width:0"></i></div>
+      <div class="zeile"><span>RAM</span><b id="ram">—</b></div>
+      <div class="balken"><i id="ramB" style="width:0"></i></div>
+    </section>
+  </aside>
+
+  <main class="mitte">
+    <div class="zustand" id="zustand">BEREIT</div>
+    <canvas id="kern" width="1100" height="1100" aria-label="Kern, reagiert auf die Stimme"></canvas>
+    <div class="gruss" id="gruss">Guten Tag, Sir.</div>
+    <div class="knoepfe">
+      <button class="geist" id="wach" aria-pressed="false" title="Hört dauerhaft auf das Wort Jarvis">WACHWORT</button>
+      <button class="mikro" id="mikro" aria-label="Sprechen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+        </svg>
+        <span id="mikroTxt">SPRECHEN</span>
+      </button>
+      <button class="geist" id="neu" title="Neues Gespräch">NEU</button>
+    </div>
+  </main>
+
+  <aside class="spalte rechts">
+    <section class="feld" data-spaeter="1">
+      <h2>Termine</h2>
+      <div class="klein">kommt in Etappe 6</div>
+    </section>
+    <section class="feld" data-spaeter="1">
+      <h2>Aufgaben</h2>
+      <div class="klein">kommt in Etappe 6</div>
+    </section>
+    <section class="feld">
+      <h2>Verbrauch heute</h2>
+      <div class="zeile"><span>Eingabe</span><b id="tkEin">0</b></div>
+      <div class="zeile"><span>Ausgabe</span><b id="tkAus">0</b></div>
+    </section>
+  </aside>
+
+  <footer class="unten">
+    <div class="protokoll" id="protokoll" aria-live="polite"></div>
+    <form class="eingabe" id="form">
+      <input id="feld" placeholder="Sprich, oder tipp hier …" autocomplete="off" aria-label="Nachricht an Jarvis">
+      <button type="submit">SENDEN</button>
+    </form>
+    <p class="hinweis" id="hinweis"></p>
+  </footer>
+
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

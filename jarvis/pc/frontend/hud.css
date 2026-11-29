@@ -1,0 +1,104 @@
+/* JARVIS HUD – dunkel, Cyan, dünne Linien. Immer dunkel, kein Hellmodus. */
+:root{
+  --void:#02060c; --glas:rgba(8,32,54,.38); --linie:rgba(0,216,255,.26);
+  --cyan:#00d8ff; --eis:#cdf2ff; --matt:#6a93ad; --amber:#ffb547; --rot:#ff5d6c; --gruen:#5dffb0;
+  --anzeige:"Orbitron","Rajdhani",system-ui,sans-serif;
+  --text:"Rajdhani",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--void);color:var(--eis);font-family:var(--text);overflow:hidden;
+  background-image:
+    radial-gradient(ellipse at 50% 45%,rgba(0,140,200,.22),transparent 62%),
+    linear-gradient(rgba(0,216,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,216,255,.04) 1px,transparent 1px);
+  background-size:auto,46px 46px,46px 46px;
+}
+button{font:inherit;color:inherit}
+
+.hud{
+  height:100vh;display:grid;gap:10px;
+  grid-template-columns:210px minmax(0,1fr) 210px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"kopf kopf kopf" "links mitte rechts" "fuss fuss fuss";
+  padding:10px max(12px,env(safe-area-inset-right,0)) 12px max(12px,env(safe-area-inset-left,0));
+}
+
+/* Kopfleiste */
+.leiste{grid-area:kopf;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--linie);padding-bottom:8px;flex-wrap:wrap}
+.ver{font-family:var(--anzeige);font-size:11px;background:var(--cyan);color:#02131c;padding:2px 7px;letter-spacing:.06em}
+.logo{font-family:var(--anzeige);font-weight:700;letter-spacing:.4em;font-size:17px;color:var(--cyan);text-shadow:0 0 16px rgba(0,216,255,.65)}
+.sp{flex:1}
+.dienst{font-family:var(--anzeige);font-size:10px;letter-spacing:.18em;color:var(--matt);display:inline-flex;align-items:center;gap:6px}
+.dienst i{width:7px;height:7px;border-radius:50%;background:var(--matt);box-shadow:0 0 6px currentColor}
+.dienst.an{color:var(--eis)} .dienst.an i{background:var(--gruen);box-shadow:0 0 8px var(--gruen)}
+.dienst.aus i{background:var(--rot);box-shadow:0 0 8px var(--rot)}
+
+/* Seitenspalten */
+.spalte{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden}
+.links{grid-area:links}
+.rechts{grid-area:rechts}
+.feld{
+  position:relative;background:var(--glas);border:1px solid var(--linie);padding:9px 11px 10px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.feld::before{content:"";position:absolute;left:0;top:0;width:32px;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.feld h2{margin:0 0 6px;font-family:var(--anzeige);font-size:10px;font-weight:500;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+[data-spaeter="1"]{opacity:.55}
+.uhr{font-family:var(--anzeige);font-size:30px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,216,255,.5)}
+.gross{font-family:var(--anzeige);font-size:24px;font-weight:500}
+.klein{font-size:13px;color:var(--matt);line-height:1.35}
+.zeile{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--matt);padding:2px 0}
+.zeile b{color:var(--eis);font-weight:400;font-variant-numeric:tabular-nums}
+.balken{height:4px;background:rgba(0,216,255,.12);margin:1px 0 5px;overflow:hidden}
+.balken i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--eis));box-shadow:0 0 8px var(--cyan)}
+
+/* Kern */
+.mitte{grid-area:mitte;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;min-width:0}
+.zustand{font-family:var(--anzeige);font-size:11px;letter-spacing:.34em;color:var(--cyan);min-height:1.2em;text-align:center}
+.zustand.hoert{color:var(--amber)}
+#kern{flex:1;min-height:0;width:auto;max-width:100%;aspect-ratio:1;display:block}
+.gruss{font-family:var(--anzeige);font-size:clamp(17px,2vw,24px);font-weight:500;letter-spacing:.03em;text-shadow:0 0 16px rgba(0,216,255,.5);text-align:center;text-wrap:balance}
+.knoepfe{display:flex;align-items:center;gap:12px}
+.mikro{
+  all:unset;cursor:pointer;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  border:2px solid var(--cyan);color:var(--cyan);font-family:var(--anzeige);font-size:9px;letter-spacing:.12em;
+  box-shadow:0 0 22px rgba(0,216,255,.5),inset 0 0 18px rgba(0,216,255,.3);
+}
+.mikro svg{width:22px;height:22px;display:block;margin:0 auto 2px}
+.mikro:focus-visible{outline:2px solid var(--eis);outline-offset:4px}
+.mikro.an{border-color:var(--amber);color:var(--amber);box-shadow:0 0 28px rgba(255,181,71,.65),inset 0 0 18px rgba(255,181,71,.28)}
+.geist{all:unset;cursor:pointer;font-family:var(--anzeige);font-size:10px;letter-spacing:.14em;padding:7px 11px;border:1px solid var(--linie);color:var(--matt)}
+.geist:hover,.geist:focus-visible{color:var(--cyan);border-color:var(--cyan)}
+.geist[aria-pressed="true"]{color:var(--amber);border-color:var(--amber)}
+
+/* Protokoll unten */
+.unten{grid-area:fuss;display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--linie);padding-top:8px}
+.protokoll{max-height:21vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.45;scrollbar-width:thin}
+.satz{display:flex;gap:10px;min-width:0}
+.satz .wer{font-family:var(--anzeige);font-size:9px;letter-spacing:.18em;color:var(--matt);padding-top:4px;flex:0 0 58px}
+.satz.ich .was{color:#fff}
+.satz.er .was{color:var(--cyan);text-shadow:0 0 12px rgba(0,216,255,.3)}
+.satz.fehler .was{color:var(--rot)}
+.was{min-width:0;overflow-wrap:anywhere}
+.cursor::after{content:"▌";opacity:.8;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.eingabe{display:flex;gap:8px}
+.eingabe input{flex:1;min-width:0;background:rgba(2,8,16,.75);border:1px solid var(--linie);color:var(--eis);font:inherit;font-size:16px;padding:8px 11px}
+.eingabe input:focus{outline:1px solid var(--cyan)}
+.eingabe button{all:unset;cursor:pointer;font-family:var(--anzeige);font-size:10px;letter-spacing:.14em;padding:8px 14px;border:1px solid var(--linie);color:var(--cyan)}
+.eingabe button:hover,.eingabe button:focus-visible{background:rgba(0,216,255,.12)}
+.hinweis{margin:0;font-family:var(--anzeige);font-size:10px;letter-spacing:.1em;color:var(--matt);min-height:1em}
+.hinweis.warn{color:var(--amber)}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .hud{height:auto;min-height:100vh;grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"kopf" "mitte" "fuss" "links" "rechts"}
+  .spalte{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  #kern{max-width:300px;flex:none}
+  .protokoll{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
