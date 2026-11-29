@@ -1,0 +1,196 @@
+<title>Jarvis Zuhause</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Exo+2:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: HUD mit Kern in der Mitte, Datenpaneele links/rechts, Gesprächsleiste unten; am Handy gestapelt */
+:root{
+  --void:#03080f; --deep:#071526; --glass:rgba(10,40,66,.42); --line:rgba(95,214,255,.28);
+  --cyan:#5fd6ff; --ice:#c9f3ff; --dim:#6f98b3; --amber:#ffb547; --red:#ff5d6c; --green:#5dffb0;
+  --f-disp:"Chakra Petch","Exo 2",system-ui,sans-serif; --f-body:"Exo 2",system-ui,sans-serif; --f-data:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--void);color:var(--ice);font-family:var(--f-body);overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 50% 38%,rgba(40,130,190,.30),transparent 60%),
+  linear-gradient(rgba(95,214,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,214,255,.05) 1px,transparent 1px);
+  background-size:auto,44px 44px,44px 44px}
+.wrap{max-width:1500px;margin:0 auto;padding-block:14px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.logo{font-family:var(--f-disp);font-weight:700;letter-spacing:.42em;font-size:20px;color:var(--cyan);text-shadow:0 0 14px rgba(95,214,255,.7)}
+.sub{font-family:var(--f-data);font-size:11px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
+.sp{flex:1}
+.badge{font-family:var(--f-data);font-size:11px;padding:4px 9px;border:1px solid var(--line);border-radius:3px;color:var(--cyan);letter-spacing:.08em}
+.badge.warn{color:var(--amber);border-color:rgba(255,181,71,.45)}
+.clock{font-family:var(--f-data);font-size:15px;color:var(--ice)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+.panel{position:relative;background:var(--glass);border:1px solid var(--line);padding:12px 14px 13px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));backdrop-filter:blur(4px)}
+.panel::before{content:"";position:absolute;left:0;top:0;width:38px;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.ph{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.ph b{font-family:var(--f-disp);font-weight:600;letter-spacing:.2em;font-size:12px;color:var(--cyan);text-transform:uppercase}
+.ph span{font-family:var(--f-data);font-size:10px;color:var(--dim);margin-left:auto}
+.row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(95,214,255,.12);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--dim);flex:1;min-width:0}
+.row .v{font-family:var(--f-data);font-variant-numeric:tabular-nums;color:var(--ice)}
+.v.ok{color:var(--green)} .v.am{color:var(--amber)} .v.rd{color:var(--red)}
+.bar{height:5px;background:rgba(95,214,255,.12);margin-top:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),var(--ice));box-shadow:0 0 8px var(--cyan)}
+.big{font-family:var(--f-disp);font-size:30px;font-weight:700;color:var(--ice);text-shadow:0 0 12px rgba(95,214,255,.55)}
+.big small{font-size:14px;color:var(--dim);margin-left:4px}
+.core{position:relative;display:grid;place-items:center;min-height:420px}
+#reactor{width:100%;max-width:520px;aspect-ratio:1;display:block}
+.greet{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.greet h1{margin:0;font-family:var(--f-disp);font-weight:600;font-size:clamp(22px,3vw,32px);letter-spacing:.06em;color:var(--ice);text-shadow:0 0 16px rgba(95,214,255,.6);text-wrap:balance}
+.greet p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.state{position:absolute;top:8px;left:0;right:0;text-align:center;font-family:var(--f-data);font-size:11px;letter-spacing:.3em;color:var(--cyan)}
+.talk{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.log{display:grid;gap:8px;min-width:0}
+.msg{font-size:15px;line-height:1.45;max-width:75ch}
+.msg .who{font-family:var(--f-data);font-size:10px;letter-spacing:.2em;color:var(--dim);display:block;margin-bottom:2px}
+.msg.j{color:var(--ice);border-left:2px solid var(--cyan);padding-left:10px}
+.msg.u{color:var(--dim)}
+.mic{all:unset;cursor:pointer;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--cyan);
+  box-shadow:0 0 22px rgba(95,214,255,.55),inset 0 0 18px rgba(95,214,255,.35);color:var(--cyan);font-family:var(--f-data);font-size:10px;letter-spacing:.15em}
+.mic:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+.mic.on{border-color:var(--amber);color:var(--amber);box-shadow:0 0 28px rgba(255,181,71,.7)}
+.input{display:flex;gap:8px;margin-top:6px}
+.input input{flex:1;min-width:0;background:rgba(3,8,15,.7);border:1px solid var(--line);color:var(--ice);font:inherit;padding:9px 11px}
+.input input:focus{outline:1px solid var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;font-size:12px;padding:5px 9px;border:1px solid var(--line);color:var(--cyan);font-family:var(--f-data)}
+.chip:hover,.chip:focus-visible{background:rgba(95,214,255,.12)}
+.cam{aspect-ratio:16/9;background:linear-gradient(160deg,#0b2134,#050d16);border:1px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center;color:var(--dim);font-family:var(--f-data);font-size:11px}
+.cam::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(95,214,255,.10),transparent);animation:scan 3.5s linear infinite}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{margin-top:14px;font-family:var(--f-data);font-size:11px;color:var(--dim);text-align:center}
+@keyframes scan{from{top:-30%}to{top:100%}}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.core{grid-column:1/-1;order:-1;min-height:0}}
+@media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.core{min-height:0}#reactor{max-width:340px}.logo{font-size:16px}.talk{grid-template-columns:minmax(0,1fr)}.mic{justify-self:center}}
+@media (prefers-reduced-motion:reduce){.cam::after{animation:none}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">J·A·R·V·I·S</div>
+    <div class="sub">Haus-Assistent · Home Assistant + Claude</div>
+    <div class="sp"></div>
+    <span class="badge">● Verbunden</span>
+    <span class="badge warn">Vorschau · Beispielwerte</span>
+    <span class="clock" id="clock">21:40</span>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" aria-label="Energie">
+        <div class="ph"><b>Energie</b><span>live</span></div>
+        <div class="big" id="pv">0<small>W Sonne</small></div>
+        <div class="row"><span class="k">Netz</span><span class="v">+412 W Bezug</span></div>
+        <div class="row"><span class="k">Einspeisung heute</span><span class="v am">6,3 kWh</span></div>
+        <div class="row"><span class="k">Anker · Notstrom-Reserve</span><span class="v ok">100 %</span></div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="row"><span class="k">Marstek 1 · 2</span><span class="v">68 % · 88 %</span></div>
+        <div class="bar"><i style="width:78%"></i></div>
+        <div class="row"><span class="k">Marstek gibt ab</span><span class="v">380 W</span></div>
+        <div class="row"><span class="k">Wärmepumpe PV-Anhebung</span><span class="v">aus</span></div>
+      </section>
+      <section class="panel" aria-label="Auto">
+        <div class="ph"><b>Auto</b><span>Wallbox</span></div>
+        <div class="row"><span class="k">Ladestand</span><span class="v">64 %</span></div>
+        <div class="bar"><i style="width:64%"></i></div>
+        <div class="row"><span class="k">Modus</span><span class="v">PV-Laden</span></div>
+        <div class="row"><span class="k">Leistung</span><span class="v">0,0 kW</span></div>
+      </section>
+    </div>
+
+    <div class="core">
+      <div class="state" id="state">BEREIT · SAG „HEY JARVIS“</div>
+      <canvas id="reactor" width="1040" height="1040" aria-label="Animierter Kern des Assistenten"></canvas>
+      <div class="greet">
+        <h1 id="greet">Guten Abend, Christof.</h1>
+        <p>Alle Türen zu · 3 Lichter an · Haustürlampe aus · morgen Gelbe Tonne</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="Klima">
+        <div class="ph"><b>Klima</b><span>Ist · Soll</span></div>
+        <div class="row"><span class="k">Wohnzimmer</span><span class="v">21,5° · 21°</span></div>
+        <div class="row"><span class="k">Anbau</span><span class="v">21,6° · 21°</span></div>
+        <div class="row"><span class="k">Schlafzimmer</span><span class="v">22,1° · 20°</span></div>
+        <div class="row"><span class="k">Kinderzimmer</span><span class="v">22,8° · 20°</span></div>
+        <div class="row"><span class="k">Bad Svenja</span><span class="v am">20,9° · 19°</span></div>
+        <div class="row"><span class="k">Draußen</span><span class="v">3,4°</span></div>
+      </section>
+      <section class="panel" aria-label="Sicherheit">
+        <div class="ph"><b>Sicherheit</b><span>Kameras</span></div>
+        <div class="cams"><div class="cam">HAUSTÜR</div><div class="cam">EINFAHRT</div></div>
+        <div class="row"><span class="k">Alarmanlage</span><span class="v ok">unscharf</span></div>
+        <div class="row"><span class="k">Haustür</span><span class="v ok">zu</span></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel talk" aria-label="Gespräch">
+    <div class="log" id="log">
+      <div class="msg u"><span class="who">CHRISTOF</span>Jarvis, warum haben wir heute so viel eingespeist?</div>
+      <div class="msg j"><span class="who">JARVIS</span>6,3 kWh gingen ins Netz. 3,7 kWh davon, als der Anker voll war und nur die Wärmepumpe lief. Seit heute heizen bei vollem Akku alle Räume mit Solar-Boost, das sollte es morgen deutlich senken.</div>
+      <div class="chips" aria-label="Schnellbefehle">
+        <button class="chip" data-q="Alle Lichter aus">Alle Lichter aus</button>
+        <button class="chip" data-q="Boost für alle">Boost für alle</button>
+        <button class="chip" data-q="Wie voll sind die Akkus?">Akkus?</button>
+        <button class="chip" data-q="Wer war heute an der Haustür?">Haustür heute?</button>
+      </div>
+      <form class="input" id="f"><input id="q" placeholder="Frag Jarvis oder tipp einen Befehl …" aria-label="Frage an Jarvis"><button class="chip" type="submit">Senden</button></form>
+    </div>
+    <button class="mic" id="mic" aria-pressed="false" aria-label="Sprechen">SPRECHEN</button>
+  </section>
+  <p class="note">Vorschau mit Beispielwerten. In der echten Fassung kommen alle Werte live aus Home Assistant und die Antworten von Claude.</p>
+</div>
+
+<script>
+(function(){
+  var c=document.getElementById('reactor'),x=c.getContext('2d'),W=c.width,C=W/2,t=0,talk=0;
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var parts=[];for(var i=0;i<90;i++)parts.push({a:Math.random()*6.283,r:150+Math.random()*300,s:(Math.random()*.004+.001)*(Math.random()<.5?-1:1),z:Math.random()*2+0.5});
+  function ring(r,w,a0,len,col,glow){x.beginPath();x.arc(C,C,r,a0,a0+len);x.lineWidth=w;x.strokeStyle=col;x.shadowColor=glow||col;x.shadowBlur=18;x.stroke();x.shadowBlur=0}
+  function draw(){
+    x.clearRect(0,0,W,W);
+    var pulse=1+Math.sin(t*2)*.04+talk*Math.abs(Math.sin(t*9))*.12;
+    var g=x.createRadialGradient(C,C,0,C,C,260*pulse);g.addColorStop(0,'rgba(220,250,255,.95)');g.addColorStop(.18,'rgba(95,214,255,.75)');g.addColorStop(.5,'rgba(40,140,210,.18)');g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.beginPath();x.arc(C,C,260*pulse,0,6.283);x.fill();
+    for(var k=0;k<3;k++){x.save();x.translate(C,C);x.rotate(t*(k%2?-.6:.4)+k*2.09);
+      x.beginPath();x.moveTo(0,-58);x.lineTo(16,-18);x.lineTo(-16,-18);x.closePath();x.fillStyle='rgba(201,243,255,.85)';x.fill();x.restore()}
+    ring(95,4,0,6.283,'rgba(201,243,255,.9)','#5fd6ff');
+    for(var s=0;s<10;s++)ring(150,16,t*.5+s*.628,.42,'rgba(95,214,255,.55)');
+    ring(205,2,-t*.3,4.4,'rgba(95,214,255,.7)');
+    ring(220,2,-t*.3+4.6,1.2,'rgba(255,181,71,.8)');
+    for(var m=0;m<72;m++){var a=m*.0873+t*.08,r1=262,r2=m%6?272:286;x.beginPath();x.moveTo(C+Math.cos(a)*r1,C+Math.sin(a)*r1);x.lineTo(C+Math.cos(a)*r2,C+Math.sin(a)*r2);x.strokeStyle='rgba(95,214,255,.45)';x.lineWidth=2;x.stroke()}
+    ring(330,1.5,t*.15,5.2,'rgba(95,214,255,.35)');
+    ring(400,6,-t*.12,.9,'rgba(95,214,255,.5)');ring(400,6,-t*.12+3.14,.9,'rgba(95,214,255,.5)');
+    ring(470,1,0,6.283,'rgba(95,214,255,.15)');
+    parts.forEach(function(p){p.a+=p.s*(1+talk*3);x.fillStyle='rgba(160,230,255,.7)';x.fillRect(C+Math.cos(p.a)*p.r,C+Math.sin(p.a)*p.r,p.z*2,p.z*2)});
+    x.font='600 22px "JetBrains Mono",monospace';x.fillStyle='rgba(95,214,255,.8)';x.textAlign='center';
+    x.fillText('PV 0 W  ·  AKKU 85 %  ·  20,9 °C',C,C+370);
+  }
+  function loop(){t+=.016;talk=Math.max(0,talk-.004);draw();if(!still)requestAnimationFrame(loop)}
+  loop();
+  function tick(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    var h=d.getHours();document.getElementById('greet').textContent=(h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend')+', Christof.'}
+  tick();setInterval(tick,30000);
+  var log=document.getElementById('log'),chips=log.querySelector('.chips'),st=document.getElementById('state');
+  var demo={'Alle Lichter aus':'Erledigt. Drei Lichter sind aus, Pumpen und Wallbox habe ich nicht angefasst.',
+    'Boost für alle':'Boost läuft in sieben Räumen für zwei Stunden.',
+    'Wie voll sind die Akkus?':'Anker 100 %, Marstek 68 und 88 Prozent. Die Marstek versorgen gerade das Haus mit 380 Watt.',
+    'Wer war heute an der Haustür?':'Zwei Ereignisse: 11:42 Paketbote, 17:05 Person ohne Klingeln. Die Clips liegen in der Haustür-Kamera.'};
+  function ask(q){if(!q)return;var u=document.createElement('div');u.className='msg u';u.innerHTML='<span class="who">CHRISTOF</span>';u.appendChild(document.createTextNode(q));log.insertBefore(u,chips);
+    st.textContent='DENKT NACH …';setTimeout(function(){var j=document.createElement('div');j.className='msg j';j.innerHTML='<span class="who">JARVIS</span>';
+      j.appendChild(document.createTextNode(demo[q]||'In der Vorschau antworte ich nur auf die Schnellbefehle. In der echten Fassung beantwortet Claude jede Frage mit den Live-Daten.'));
+      log.insertBefore(j,chips);talk=1;st.textContent='SPRICHT';if(still)draw();setTimeout(function(){st.textContent='BEREIT · SAG „HEY JARVIS“'},2500);
+      var all=log.querySelectorAll('.msg');if(all.length>6){log.removeChild(all[0]);log.removeChild(all[1])}},700)}
+  chips.addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var i=document.getElementById('q');ask(i.value.trim());i.value=''});
+  var mic=document.getElementById('mic');mic.addEventListener('click',function(){var on=mic.classList.toggle('on');mic.setAttribute('aria-pressed',on);mic.textContent=on?'HÖRT ZU':'SPRECHEN';st.textContent=on?'HÖRT ZU …':'BEREIT · SAG „HEY JARVIS“';talk=on?.6:0;if(still)draw()});
+})();
+</script>
