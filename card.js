@@ -2,7 +2,7 @@
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.27';
+const VERSION = '2.48.28';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -159,6 +159,7 @@ h2{font-family:var(--display);font-size:16px;font-weight:600;margin:4px 0 2px}
 .num{font-variant-numeric:tabular-nums}
 .pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sun-soft);color:var(--sun);white-space:nowrap}
 .pill.off{background:var(--tile);color:var(--muted)}
+.pill.vt{background:var(--tile);color:var(--fg);display:inline-flex;align-items:center;gap:5px}.pill.vt .vb{width:24px;height:5px;border-radius:3px;background:var(--line,rgba(127,127,127,.25));overflow:hidden}.pill.vt .vb i{display:block;height:100%;background:var(--sun)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.info{background:var(--grid-soft);color:var(--grid)}
 /* hero */
@@ -1640,6 +1641,8 @@ class ZuhauseCard extends HTMLElement {
       const pills = [];
       if (r.light.length || r.sw.length) pills.push(`<span class="pill ${lo ? '' : 'off'}">${lo ? lo + ' an' : 'Licht aus'}</span>`);
       if (r.cover.length) pills.push(`<span class="pill off">${ca === r.cover.length ? 'Jalousie auf' : cz === r.cover.length ? 'Jalousie zu' : 'Jalousie teils'}</span>`);
+      const vl = this._valves(r);
+      if (vl.length) { const mx = Math.max(...vl.map(x => x.v)); pills.push(`<span class="pill vt" title="${vl.map(x => x.name + ': ' + x.v + ' %').join(', ')}">Ventil ${mx} %<span class="vb"><i style="width:${mx}%"></i></span></span>`); }
       if (bi) pills.push(`<span class="pill warn">Boost ${bi}</span>`);
       const hid = lay.hidden.includes(r.id);
       html += `<div class="rt ${hid ? 'hid' : ''}" role="button" tabindex="0" data-room="${r.id}" aria-expanded="${this._open === r.id}">${arr ? `<input class="rn" data-rname="${r.id}" value="${r.name.replace(/"/g, '&quot;')}" aria-label="Raumname">` : `<b>${r.name}</b>`}`
@@ -1673,6 +1676,18 @@ class ZuhauseCard extends HTMLElement {
 
   _mergeSel(id, cur, rooms) {
     return `<select class="mg" data-merge="${id}" aria-label="Zusammenlegen"><option value="-">eigener Raum</option>${rooms.filter(r => r.id !== id).map(r => `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>in ${r.name}</option>`).join('')}</select>`;
+  }
+
+  // Ventilöffnung der Stellantriebe: Sensoren "…ventil_offnungsgrad" im selben Bereich wie die Thermostate des Raums
+  _valves(r) {
+    const h = this._hass; if (!h || !r.climate.length) return [];
+    const ent = id => (h.entities && h.entities[id]) || {};
+    const area = id => { const e = ent(id); return e.area_id || ((h.devices && h.devices[e.device_id]) || {}).area_id || ''; };
+    const areas = new Set(r.climate.map(x => area(x.entity_id)).filter(Boolean));
+    return Object.keys(h.states).filter(id => /^sensor\..*(ventil_offnungsgrad|valve_position)$/.test(id) && areas.has(area(id)))
+      .map(id => { const v = parseFloat(h.states[id].state), d = h.devices && h.devices[ent(id).device_id];
+        return { id, dev: ent(id).device_id, name: (d && (d.name_by_user || d.name)) || id, v: isNaN(v) ? null : Math.round(v) }; })
+      .filter(x => x.v !== null);
   }
 
   _roomPanel(r) {
@@ -1737,11 +1752,14 @@ class ZuhauseCard extends HTMLElement {
     if (r.climate.length) {
       h += '<div class="sect">Heizung</div>';
       const bc = r.climate.filter(x => this._canBoost(x)), bi = this._boostInfo(r.climate);
+      const vl = this._valves(r), used = new Set();
       r.climate.forEach(s => {
-        const a = s.attributes;
-        const sub = [a.temperature != null ? `Soll ${de(a.temperature, 1)} °C` : '', a.current_humidity != null ? `${Math.round(a.current_humidity)} % Feuchte` : ''].filter(Boolean).join(' · ');
+        const a = s.attributes, dv = ((this._hass.entities || {})[s.entity_id] || {}).device_id, vv = vl.find(x => x.dev && x.dev === dv);
+        if (vv) used.add(vv.id);
+        const sub = [a.temperature != null ? `Soll ${de(a.temperature, 1)} °C` : '', a.current_humidity != null ? `${Math.round(a.current_humidity)} % Feuchte` : '', vv ? `Ventil ${vv.v} %` : ''].filter(Boolean).join(' · ');
         h += row('heat', s.entity_id, this._nm(s, r), sub, `<span class="num" style="font-family:var(--display);font-weight:600">${a.current_temperature != null ? de(a.current_temperature, 1) + ' °C' : '–'}</span>`);
       });
+      vl.filter(x => !used.has(x.id)).forEach(x => { h += row('heat', x.id, x.name, 'Ventilöffnung', `<span class="num" style="font-family:var(--display);font-weight:600">${x.v} %</span>`); });
       if (bc.length) h += `<div class="row"><div class="txt"><b>Boost</b><span>${bi ? 'läuft, ' + bi : 'aus'}</span></div><button class="bst ${bi ? 'on' : ''}" data-boost="${r.id}">${bi ? 'Verlängern' : 'Boost starten'}</button>${bi ? `<button class="bst" data-boostoff="${r.id}">Beenden</button>` : ''}</div>`;
     }
     return h || '<p class="sub">Keine steuerbaren Geräte in diesem Bereich.</p>';
