@@ -19,7 +19,7 @@ function zuhauseLocal() {
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.29';
+const VERSION = '2.48.30';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -242,6 +242,9 @@ h2{font-family:var(--display);font-size:16px;font-weight:600;margin:4px 0 2px}
 .fi span{font-size:11.5px;opacity:var(--lo,1)}
 .fi.on i{background:var(--sun);color:#fff;box-shadow:0 0 0 6px rgba(239,181,68,.22),0 0 26px rgba(239,181,68,.45)}
 .fi.na{filter:grayscale(1)}
+.fi.lk i{box-shadow:inset 0 0 0 2px var(--sun),0 8px 16px rgba(0,0,0,.25)}
+.fi.lk i::after{content:'';position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23111'%3E%3Cpath d='M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7z'/%3E%3C/svg%3E") center/12px no-repeat}
+.fi i{position:relative}
 .fi.arm i{box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 22px rgba(160,200,255,.5)}
 .fi.arm span{display:none}.fi.arm::after{content:attr(data-arm);font-size:11.5px;font-weight:600;color:#fff;opacity:var(--lo,1)}
 .hxo{position:fixed;inset:0;z-index:20;background:rgba(6,10,16,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:hxf .2s ease-out}
@@ -763,6 +766,13 @@ class ZuhauseCard extends HTMLElement {
         else if (a === 'col' || a === 'sc') { this._favSub = a; this._renderFavP(); return; }
         else if (a === 'back') { this._favSub = ''; this._renderFavP(); return; }
         else if (a === 'tmr') { this._hass.callService('light', 'turn_off', { entity_id: id, transition: 60 * (+hb.dataset.min || 30) }); this._favOpen = null; this._renderFavP(); return; }
+        else if (a === 'cpsperre') { this._hass.callService('input_boolean', 'toggle', { entity_id: 'input_boolean.carportlicht_gesperrt' }); return; }
+        else if (a === 'cpdauer') {
+          const an = !(this._hass.states['input_boolean.carportlicht_dauerhaft_an'] || {}).state || this._hass.states['input_boolean.carportlicht_dauerhaft_an'].state !== 'on';
+          this._hass.callService('input_boolean', an ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.carportlicht_dauerhaft_an' });
+          this._hass.callService('switch', an ? 'turn_on' : 'turn_off', { entity_id: ['switch.lampe_flur_beleuchtung_haustur', 'switch.licht_mulltonne_wandlampe_mulltonne', 'switch.terrassenlampe', 'switch.carportlicht'] });
+          return;
+        }
         else if (a === 'none') return;
       }
       const sf = e.target.closest('[data-sysfix]');
@@ -1262,7 +1272,10 @@ class ZuhauseCard extends HTMLElement {
     el.querySelectorAll('.fi').forEach(b => {
       const s = f[+b.dataset.fi % f.length].s, on = !!s && s.state === 'on', na = !s || s.state === 'unavailable';
       b.classList.toggle('on', on); b.classList.toggle('na', na);
-      b.querySelector('span').textContent = !s ? 'nicht gefunden' : na ? 'nicht erreichbar' : on ? 'an' : 'aus';
+      const cp = !!s && (/^switch\.carportlicht( 1)?$/i.test(s.entity_id) || /carportlicht( 1)?$/i.test(s.attributes.friendly_name || ''));
+      const lk = cp && (this._hass.states['input_boolean.carportlicht_gesperrt'] || {}).state === 'on';
+      b.classList.toggle('lk', lk);
+      b.querySelector('span').textContent = (!s ? 'nicht gefunden' : na ? 'nicht erreichbar' : on ? 'an' : 'aus') + (lk ? ' · gesperrt' : '');
     });
   }
   // Bedienfeld nach langem Drücken: an/aus, dimmen, Farben, Szenen (Hue-Szenen der Gruppe)
@@ -1273,7 +1286,10 @@ class ZuhauseCard extends HTMLElement {
     if (!s) { P.hidden = true; this._favPSig = null; return; }
     P.hidden = false;
     const on = s.state === 'on', pct = this._pct(s), name = this._favOpenName || s.attributes.friendly_name, sub = this._favSub || '';
-    const sig = [s.entity_id, on, sub, s.attributes.color_mode, JSON.stringify(s.attributes.hs_color || '')].join('|');
+    const isCp = /^switch\.carportlicht( 1)?$/i.test(s.entity_id) || /carportlicht( 1)?$/i.test(s.attributes.friendly_name || '');
+    const cpS = this._hass.states['input_boolean.carportlicht_gesperrt'], cpD = this._hass.states['input_boolean.carportlicht_dauerhaft_an'];
+    const cpSp = !!cpS && cpS.state === 'on', cpDa = !!cpD && cpD.state === 'on';
+    const sig = [s.entity_id, on, sub, s.attributes.color_mode, JSON.stringify(s.attributes.hs_color || ''), isCp ? cpSp + '' + cpDa : ''].join('|');
     if (sig === this._favPSig) { const sp = P.querySelector('[data-k2="pct"]'); if (sp) sp.textContent = on ? `${pct ?? 100} %` : 'aus'; return; }
     this._favPSig = sig;
     const isL = s.entity_id.startsWith('light.'), modes = s.attributes.supported_color_modes || [];
@@ -1300,7 +1316,10 @@ class ZuhauseCard extends HTMLElement {
       if (col) html += at(-1.005, -0.424, 1, 0.874, `${ic('paletteF')}Farbe`, 'data-hx="col"', '', 2);
       if (sc.length) html += at(1.005, -0.424, 1, 0.874, 'Szenen', 'data-hx="sc"', 'gold', 3);
       if (isL) html += at(-0.97, 0.56, 1.09, 0.92, `${ic('timerF')}Timer<span class="pct">30 min</span>`, 'data-hx="tmr" data-min="30"', '', 4);
-      html += at(0.97, 0.56, 1.09, 0.92, `${ic('power')}Power`, 'data-hx="tg"', 'red', 5);
+      html += at(0.97, 0.56, 1.09, 0.92, `${ic('power')}An/Aus`, 'data-hx="tg"', 'red', 5);
+      // Carportlicht: Sperre und Dauerhaft-an (gleiche Schalter wie die Wandtaster)
+      if (isCp && cpS) html += at(-0.97, 0.56, 1.09, 0.92, `${ic('power')}Sperre<span class="pct">${cpSp ? 'gesperrt' : 'frei'}</span>`, 'data-hx="cpsperre"', cpSp ? 'gold' : '', 4);
+      if (isCp && cpD) html += at(0, 1.056, 1.09, 0.92, `${ic('bulb')}Dauerhaft<span class="pct">${cpDa ? 'an' : 'aus'}</span>`, 'data-hx="cpdauer"', cpDa ? 'gold' : '', 6);
       if (isL) html += at(0, 1.056, 1.09, 0.92, `${ic('timer')}Timer<span class="pct">60 min</span>`, 'data-hx="tmr" data-min="60"', '', 6);
       // die ersten drei Szenen als kleine Waben rechts neben "Szenen"
       [[1.78, -0.63, 0.61, 0.54], [2.22, -0.25, 0.61, 0.54], [1.67, 0.056, 0.71, 0.62]].forEach(([x, y, w, h], i) => {
