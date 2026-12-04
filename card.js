@@ -2,7 +2,7 @@
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.28';
+const VERSION = '2.48.29';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -1262,7 +1262,8 @@ class ZuhauseCard extends HTMLElement {
     const isL = s.entity_id.startsWith('light.'), modes = s.attributes.supported_color_modes || [];
     const dimm = isL && modes.some(m => m !== 'onoff'), col = isL && modes.some(m => /^(hs|xy|rgb|rgbw|rgbww)$/.test(m));
     const fn = (s.attributes.friendly_name || '').trim().toLowerCase();
-    const sc = Object.values(this._hass.states).filter(x => x.entity_id.startsWith('scene.') && (x.attributes.group_name || '').trim().toLowerCase() === fn)
+    const gnOk = g => { g = (g || '').trim().toLowerCase(); return g === fn || (g && fn.startsWith(g + ' ' + g)); }; // Hue-Raum "Wohnzimmer" heißt in HA "Wohnzimmer Wohnzimmer groß"
+    const sc = Object.values(this._hass.states).filter(x => x.entity_id.startsWith('scene.') && gnOk(x.attributes.group_name))
       .sort((a, b) => (a.attributes.name || '').localeCompare(b.attributes.name || ''));
     // Waben sind Bilder im Glas-Look (img/wabe*.webp), Text und Symbole liegen darüber
     const hx = (x, y, w, h, body, attr = '', cls = '', i = 0) => {
