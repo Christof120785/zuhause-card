@@ -19,7 +19,7 @@ function zuhauseLocal() {
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.30';
+const VERSION = '2.48.31';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -1112,8 +1112,28 @@ class ZuhauseCard extends HTMLElement {
     this._hass.callService('light', 'turn_on', d);
   }
   _pct(s) { return s.attributes.brightness != null ? Math.round(s.attributes.brightness / 2.55) : null; }
-  _boosting(s) { return s.attributes.preset_mode === 'boost'; }
-  _canBoost(s) { return (s.attributes.preset_modes || []).includes('boost'); }
+  // Räume nur mit Wandthermostat (z. B. Büro, Bad unten) kennen kein Boost: dort stellt die Karte für die Boost-Zeit die Höchsttemperatur ein
+  // und danach wieder den vorherigen Wert (gemerkt in input_text.zuhause_boost_alt). Räume mit Heizkörperthermostat nutzen den echten Boost.
+  _areaOf(id) { const h = this._hass, e = (h.entities || {})[id] || {}; return e.area_id || ((h.devices || {})[e.device_id] || {}).area_id || ''; }
+  _soft(s) {
+    if (!s || !s.entity_id.startsWith('climate.')) return false;
+    const a = s.attributes;
+    if ((a.preset_modes || []).length || a.max_temp == null || a.temperature == null || !(a.hvac_modes || []).includes('heat')) return false;
+    const ar = this._areaOf(s.entity_id); if (!ar) return false;
+    return !Object.values(this._hass.states).some(x => x.entity_id.startsWith('climate.') && (x.attributes.preset_modes || []).includes('boost') && this._areaOf(x.entity_id) === ar);
+  }
+  _boosting(s) { return s.attributes.preset_mode === 'boost' || (this._soft(s) && +s.attributes.temperature >= +s.attributes.max_temp); }
+  _canBoost(s) { return (s.attributes.preset_modes || []).includes('boost') || this._soft(s); }
+  _altGet() {
+    const s = this._s('input_text.zuhause_boost_alt'), ids = this._boostIds(), m = {};
+    if (s) String(s.state).split('|').forEach(g => { const [i, t] = g.split(':'); if (t && ids[+i]) m[ids[+i]] = +t; });
+    return m;
+  }
+  _altWrite(m) {
+    if (!this._s('input_text.zuhause_boost_alt')) return;
+    const ids = this._boostIds(), v = Object.entries(m).map(([e, t]) => ids.indexOf(e) + ':' + t).filter(x => !x.startsWith('-')).join('|').slice(0, 255);
+    this._hass.callService('input_text', 'set_value', { entity_id: 'input_text.zuhause_boost_alt', value: v });
+  }
 
   // Boost-Restzeit: Start merkt sich die Karte, Dauer stellst du bei "Anordnen" ein
   _boostInfo(list) {
@@ -1153,7 +1173,13 @@ class ZuhauseCard extends HTMLElement {
   _startBoost(ids, more) {
     ids.forEach(id => { this._lay.boost[id] = Date.now(); });
     this._save();
-    this._hass.callService('climate', 'set_preset_mode', { entity_id: ids, preset_mode: 'boost' });
+    const sf = ids.filter(id => this._soft(this._s(id))), pr = ids.filter(id => !sf.includes(id));
+    if (pr.length) this._hass.callService('climate', 'set_preset_mode', { entity_id: pr, preset_mode: 'boost' });
+    if (sf.length) {
+      const alt = this._altGet();
+      sf.forEach(id => { const s = this._s(id); if (!this._boosting(s)) alt[id] = +s.attributes.temperature; this._hass.callService('climate', 'set_temperature', { entity_id: id, temperature: +s.attributes.max_temp }); });
+      this._altWrite(alt);
+    }
     if (!this._s('input_text.zuhause_boost_bis')) return;
     // erster Druck: eingestellte Dauer (Standard 2 h); "Verlängern": 1 Stunde dazu, höchstens 6 Stunden ab jetzt
     const m = this._boostBis(), now = Math.floor(Date.now() / 1000), cur = Math.max(now, ...ids.map(id => m[id] || 0));
@@ -1164,7 +1190,13 @@ class ZuhauseCard extends HTMLElement {
   _stopBoost(ids) {
     const m = this._boostBis(); ids.forEach(id => delete m[id]);
     if (this._s('input_text.zuhause_boost_bis')) this._boostWrite(m);
-    this._hass.callService('climate', 'set_preset_mode', { entity_id: ids, preset_mode: 'none' });
+    const sf = ids.filter(id => this._soft(this._s(id))), pr = ids.filter(id => !sf.includes(id));
+    if (pr.length) this._hass.callService('climate', 'set_preset_mode', { entity_id: pr, preset_mode: 'none' });
+    if (sf.length) {
+      const alt = this._altGet();
+      sf.forEach(id => { this._hass.callService('climate', 'set_temperature', { entity_id: id, temperature: alt[id] != null ? alt[id] : 21 }); delete alt[id]; });
+      this._altWrite(alt);
+    }
   }
   // ---------- Bewegung schaltet Steckdosen eines Raums ----------
   // Einstellwerte zur Bewegung eines Raums (Helfer legt der Claude in Home Assistant an: input_*.bewegung_<raum>_...)
@@ -1224,7 +1256,11 @@ class ZuhauseCard extends HTMLElement {
     this._boostT = true;
     try {
       if (!h.states['input_text.zuhause_boost_bis']) await h.callWS({ type: 'input_text/create', name: 'Zuhause Boost bis', max: 255, icon: 'mdi:radiator' });
-      const pick = (cmp, want) => `{% set ns = namespace(l=[]) %}{% for g in raw.split('|') if ':' in g %}{% if g.split(':')[0] | int(0) ${cmp} now().timestamp() %}{% for i in g.split(':')[1].split(',') if 0 <= i | int(-1) < ids | length %}{% set e = ids[i | int] %}{% if (state_attr(e, 'preset_mode') == 'boost') == ${want} %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{% endif %}{% endfor %}{{ ns.l }}`;
+      if (!h.states['input_text.zuhause_boost_alt']) await h.callWS({ type: 'input_text/create', name: 'Zuhause Boost alt', max: 255, icon: 'mdi:thermometer' });
+      const bo = "(state_attr(e, 'preset_mode') == 'boost' or (state_attr(e, 'preset_modes') is none and state_attr(e, 'temperature') | float(0) >= state_attr(e, 'max_temp') | float(99)))";
+      const pick = (cmp, want) => `{% set ns = namespace(l=[]) %}{% for g in raw.split('|') if ':' in g %}{% if g.split(':')[0] | int(0) ${cmp} now().timestamp() %}{% for i in g.split(':')[1].split(',') if 0 <= i | int(-1) < ids | length %}{% set e = ids[i | int] %}{% if ${bo} == ${want} %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{% endif %}{% endfor %}{{ ns.l }}`;
+      const sub = (v, soft) => `{% set ns = namespace(l=[]) %}{% for e in ${v} %}{% if (state_attr(e, 'preset_modes') is none) == ${soft} %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{{ ns.l }}`;
+      const altT = "{% set ns = namespace(t=21) %}{% for e in ids %}{% set ix = loop.index0 %}{% if e == repeat.item %}{% for g in states('input_text.zuhause_boost_alt').split('|') if ':' in g and (g.split(':')[0] | int(-1)) == ix %}{% set ns.t = g.split(':')[1] | float(21) %}{% endfor %}{% endif %}{% endfor %}{{ ns.t }}";
       await h.callApi('POST', 'config/automation/config/zuhause_boost_halten', {
         id: 'zuhause_boost_halten', alias: 'Zuhause: Boost halten', mode: 'single',
         description: 'Angelegt vom Zuhause-Dashboard. Hält den Heizungs-Boost bis zur Endzeit in "Zuhause Boost bis" aktiv und beendet ihn danach.',
@@ -1232,11 +1268,14 @@ class ZuhauseCard extends HTMLElement {
         variables: {
           ids, raw: "{{ states('input_text.zuhause_boost_bis') }}",
           an: pick('>', 'false'), aus: pick('<=', 'true'),
+          an_p: sub('an', 'false'), an_s: sub('an', 'true'), aus_p: sub('aus', 'false'), aus_s: sub('aus', 'true'),
           rest: "{% set ns = namespace(l=[]) %}{% for g in raw.split('|') if ':' in g and g.split(':')[0] | int(0) > now().timestamp() %}{% set ns.l = ns.l + [g] %}{% endfor %}{{ ns.l | join('|') }}",
         },
         actions: [
-          { if: [{ condition: 'template', value_template: '{{ an | length > 0 }}' }], then: [{ action: 'climate.set_preset_mode', target: { entity_id: '{{ an }}' }, data: { preset_mode: 'boost' } }] },
-          { if: [{ condition: 'template', value_template: '{{ aus | length > 0 }}' }], then: [{ action: 'climate.set_preset_mode', target: { entity_id: '{{ aus }}' }, data: { preset_mode: 'none' } }] },
+          { if: [{ condition: 'template', value_template: '{{ an_p | length > 0 }}' }], then: [{ action: 'climate.set_preset_mode', target: { entity_id: '{{ an_p }}' }, data: { preset_mode: 'boost' } }] },
+          { if: [{ condition: 'template', value_template: '{{ an_s | length > 0 }}' }], then: [{ repeat: { for_each: '{{ an_s }}', sequence: [{ action: 'climate.set_temperature', target: { entity_id: '{{ repeat.item }}' }, data: { temperature: "{{ state_attr(repeat.item, 'max_temp') }}" } }] } }] },
+          { if: [{ condition: 'template', value_template: '{{ aus_p | length > 0 }}' }], then: [{ action: 'climate.set_preset_mode', target: { entity_id: '{{ aus_p }}' }, data: { preset_mode: 'none' } }] },
+          { if: [{ condition: 'template', value_template: '{{ aus_s | length > 0 }}' }], then: [{ repeat: { for_each: '{{ aus_s }}', sequence: [{ action: 'climate.set_temperature', target: { entity_id: '{{ repeat.item }}' }, data: { temperature: altT } }] } }] },
           { if: [{ condition: 'template', value_template: "{{ raw not in ['unknown', 'unavailable'] and rest != raw }}" }],
             then: [{ action: 'input_text.set_value', target: { entity_id: 'input_text.zuhause_boost_bis' }, data: { value: '{{ rest }}' } }] },
         ],
