@@ -123,9 +123,11 @@ ShowSwitcher() {
     ; Suchfeld (Pille mit Platzhalter)
     sw := Px(520), sh := Px(40)
     G.SetFont("s" Fs(12) " cWhite", "Segoe UI")
-    SearchBox := G.AddEdit("x" (GW - sw) // 2 " y" Px(22) " w" sw " h" sh " -E0x200 Background" C_PILL)
+    SearchBox := G.AddEdit("x" (GW - sw) // 2 " y" Px(22) " w" sw " h" sh " -E0x200 -VScroll -HScroll -Wrap Background" C_PILL)
     SearchBox.OnEvent("Change", (*) => Fill(false))
-    SendMessage(0xD3, 3, (Px(20) << 16) | Px(20), SearchBox)              ; Innenabstand
+    rc := Buffer(16)                                                       ; Text mittig in der Pille
+    NumPut("int", Px(20), "int", Px(9), "int", sw - Px(20), "int", sh - Px(4), rc)
+    SendMessage(0xB3, 0, rc.Ptr, SearchBox)                                ; EM_SETRECT
     SendMessage(0x1501, 1, StrPtr("Fenster suchen …"), SearchBox)         ; Platzhalter
     RoundCtrl(SearchBox, sh)
 
