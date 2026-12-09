@@ -93,7 +93,7 @@ Px(v) => Round(v * S)
 ;  Oberfläche
 ; ===================================================================
 ShowSwitcher() {
-    global G, BD, SearchBox, Wins, Canvas, CanvasTop, BtnRects, HoverIdx
+    global G, BD, SearchBox, Wins, Canvas, CanvasTop, BtnRects, HoverIdx, SearchRect
     global GW, GH, S, CY, Pos, AnimFrom, AnimT0
     if IsObject(G) {                     ; schon offen -> weiterdrehen
         Move(1)
@@ -120,20 +120,20 @@ ShowSwitcher() {
     G.BackColor := C_BG
     G.MarginX := 0, G.MarginY := 0
 
-    ; Suchfeld (Pille mit Platzhalter)
-    sw := Px(520), sh := Px(40)
-    G.SetFont("s" Fs(12) " cWhite", "Segoe UI")
-    SearchBox := G.AddEdit("x" (GW - sw) // 2 " y" Px(22) " w" sw " h" sh " -E0x200 -VScroll -HScroll -Wrap Background" C_PILL)
-    SearchBox.OnEvent("Change", (*) => Fill(false))
-    rc := Buffer(16)                                                       ; Text mittig in der Pille
-    NumPut("int", Px(20), "int", Px(9), "int", sw - Px(20), "int", sh - Px(4), rc)
-    SendMessage(0xB3, 0, rc.Ptr, SearchBox)                                ; EM_SETRECT
-    SendMessage(0x1501, 1, StrPtr("Fenster suchen …"), SearchBox)         ; Platzhalter
-    RoundCtrl(SearchBox, sh)
+    ; Zeichenfläche: Karten, Suchfeld-Pille, Titel und Buttons werden mit GDI+ weich gezeichnet
+    CanvasTop := 0
+    Canvas := G.AddPicture("x0 y0 w" GW " h" GH " 0xE +0x4000000")
 
-    ; Zeichenfläche: Karten, Titel und Buttons werden mit GDI+ weich gezeichnet
-    CanvasTop := Px(22) + sh + Px(8)
-    Canvas := G.AddPicture("x0 y" CanvasTop " w" GW " h" (GH - CanvasTop) " 0xE")
+    ; Suchfeld: randloses Eingabefeld in einer gezeichneten Pille mit Lupe
+    sw := Px(560), sh := Px(46)
+    SearchRect := {l: (GW - sw) / 2, t: Px(22), w: sw, h: sh}
+    G.SetFont("s" Fs(12) " cWhite", "Segoe UI")
+    SearchBox := G.AddEdit("x" Round(SearchRect.l + Px(50)) " y0 w" (sw - Px(72)) " r1 -E0x200 Background" C_PILL)
+    SearchBox.GetPos(, , , &eh)
+    SearchBox.Move(, Round(SearchRect.t + (sh - eh) / 2))
+    SearchBox.OnEvent("Change", (*) => Fill(false))
+    SendMessage(0x1501, 1, StrPtr("Fenster suchen …"), SearchBox)         ; Platzhalter
+    DllCall("SetWindowPos", "ptr", SearchBox.Hwnd, "ptr", 0, "int", 0, "int", 0, "int", 0, "int", 0, "uint", 0x13)  ; über die Zeichenfläche
     SceneInit(GW, GH - CanvasTop)
 
     ; Funktions-Buttons (Pillen); Layout-Buttons blau mit gezeichnetem Layout-Symbol
@@ -551,7 +551,7 @@ PlaceThumb(t, rc, op) {
 ; ===================================================================
 global GdipToken := 0, SceneBmp := 0, SceneGfx := 0, SceneW := 0, SceneH := 0
 global FontCache := Map(), IconCache := Map(), TitleStr := "", InfoStr := ""
-global Canvas := 0, CanvasTop := 0, BtnRects := [], HoverIdx := 0
+global Canvas := 0, CanvasTop := 0, BtnRects := [], HoverIdx := 0, SearchRect := 0
 
 GdipInit() {
     global GdipToken
@@ -709,6 +709,14 @@ Paint() {
     DllCall("gdiplus\GdipCreateLineBrushI", "ptr", p1, "ptr", p2, "uint", Argb(C_BG), "uint", Argb("111113"), "int", 0, "ptr*", &lb)
     DllCall("gdiplus\GdipFillRectangleI", "ptr", gx, "ptr", lb, "int", 0, "int", 0, "int", SceneW, "int", SceneH)
     DllCall("gdiplus\GdipDeleteBrush", "ptr", lb)
+
+    ; Suchfeld-Pille mit Lupe
+    if IsObject(SearchRect) {
+        q := SearchRect
+        FillRR(q.l, q.t - oy, q.w, q.h, q.h / 2, Argb(C_PILL))
+        StrokeRR(q.l + 0.5, q.t - oy + 0.5, q.w - 1, q.h - 1, q.h / 2, Argb("FFFFFF", 28), 1)
+        DrawText(Chr(0xE721), q.l + Px(16), q.t - oy, Px(24), q.h, Px(16), Argb("8E8E93"), false, 1, "Segoe MDL2 Assets")
+    }
 
     ; Karten von hinten nach vorne
     cards := CardRects.Clone()
