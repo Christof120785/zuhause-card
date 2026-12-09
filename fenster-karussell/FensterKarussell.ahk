@@ -93,25 +93,26 @@ Px(v) => Round(v * S)
 ;  Oberfläche
 ; ===================================================================
 ShowSwitcher() {
-    global G, BD, SearchBox, TitleText, SubText, Wins, IconPool, Buttons, HoverBtn
+    global G, BD, SearchBox, Wins, Canvas, CanvasTop, BtnRects, HoverIdx
     global GW, GH, S, CY, Pos, AnimFrom, AnimT0
     if IsObject(G) {                     ; schon offen -> weiterdrehen
         Move(1)
         return
     }
     Wins := CollectWindows()
+    GdipInit()
 
     ; Größe passend zum Bildschirm unter der Maus
     MonitorGetWorkArea(MonitorOfMouse(), &ml, &mt, &mr, &mb)
-    GW := Min(1500, mr - ml - 60)
+    GW := Min(Max(1500, Round((mr - ml) * 0.68)), 2300, mr - ml - 60)   ; auf großen Monitoren größer
     S := GW / 1500
-    GH := Px(570)
-    CY := Px(240)
+    GH := Px(600)
+    CY := Px(250)
 
     ; abgedunkelter Hintergrund über allen Bildschirmen
-    BD := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x80000" (Cfg.dim ? "" : " +E0x20"))
+    BD := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x80000 +E0x20", "FensterKarussell-Hintergrund")
     BD.BackColor := "000000"
-    WinSetTransparent(0, BD)
+    DllCall("SetLayeredWindowAttributes", "ptr", BD.Hwnd, "uint", 0, "uchar", 1, "uint", 2)
     BD.Show("x" SysGet(76) " y" SysGet(77) " w" SysGet(78) " h" SysGet(79) " NoActivate")
 
     ; Panel
@@ -120,55 +121,43 @@ ShowSwitcher() {
     G.MarginX := 0, G.MarginY := 0
 
     ; Suchfeld (Pille mit Platzhalter)
-    sw := Px(520), sh := Px(38)
+    sw := Px(520), sh := Px(40)
     G.SetFont("s" Fs(12) " cWhite", "Segoe UI")
-    SearchBox := G.AddEdit("x" (GW - sw) // 2 " y" Px(24) " w" sw " h" sh " -E0x200 Background" C_PILL)
+    SearchBox := G.AddEdit("x" (GW - sw) // 2 " y" Px(22) " w" sw " h" sh " -E0x200 Background" C_PILL)
     SearchBox.OnEvent("Change", (*) => Fill(false))
-    SendMessage(0xD3, 3, (Px(18) << 16) | Px(18), SearchBox)              ; Innenabstand
+    SendMessage(0xD3, 3, (Px(20) << 16) | Px(20), SearchBox)              ; Innenabstand
     SendMessage(0x1501, 1, StrPtr("Fenster suchen …"), SearchBox)         ; Platzhalter
     RoundCtrl(SearchBox, sh)
 
-    ; Icons für minimierte Fenster (die haben keine Live-Vorschau)
-    global FrameCtl := []
-    loop 4
-        FrameCtl.Push(G.AddText("x0 y0 w1 h1 Hidden Background" C_ACC))
-    IconPool := []
-    loop 12
-        IconPool.Push({pic: G.AddPicture("x0 y0 w" Px(72) " h" Px(72) " Hidden Icon3", "shell32.dll"), path: ""})
+    ; Zeichenfläche: Karten, Titel und Buttons werden mit GDI+ weich gezeichnet
+    CanvasTop := Px(22) + sh + Px(8)
+    Canvas := G.AddPicture("x0 y" CanvasTop " w" GW " h" (GH - CanvasTop) " 0xE")
+    SceneInit(GW, GH - CanvasTop)
 
-    ; Titel + Info unter der Mitte
-    G.SetFont("s" Fs(15) " bold cWhite", "Segoe UI")
-    TitleText := G.AddText("x" Px(60) " y" (CY + Px(165)) " w" (GW - Px(120)) " h" Px(36) " Center")
-    G.SetFont("s" Fs(10) " norm c8E8E93", "Segoe UI")
-    SubText := G.AddText("x" Px(60) " y" (CY + Px(203)) " w" (GW - Px(120)) " h" Px(24) " Center")
-
-    ; Funktions-Buttons als runde Pillen
-    Buttons := Map(), HoverBtn := 0
-    G.SetFont("s" Fs(10) " norm cWhite", "Segoe UI")
+    ; Funktions-Buttons (Pillen); Layout-Buttons blau mit gezeichnetem Layout-Symbol
     btns := [
-        ["‹", 50, (*) => Move(-1), 0],
-        ["Öffnen", 100, (*) => ActivateSel(), 0],
-        ["Schließen", 105, (*) => CloseSel(), 0],
-        ["Andere minimieren", 160, (*) => MinimizeOthers(), 0],
-        ["Duplikate weg", 130, (*) => CloseDuplicates(), 0],
-        ["Alle minimieren", 140, (*) => MinimizeAll(), 0]]
+        {txt: "", ico: "prev", w: 52, fn: (*) => Move(-1)},
+        {txt: "Öffnen", w: 104, fn: (*) => ActivateSel()},
+        {txt: "Schließen", w: 112, fn: (*) => CloseSel()},
+        {txt: "Andere minimieren", w: 168, fn: (*) => MinimizeOthers()},
+        {txt: "Duplikate weg", w: 138, fn: (*) => CloseDuplicates()},
+        {txt: "Alle minimieren", w: 148, fn: (*) => MinimizeAll()}]
     for i, name in LAYOUT_NAMES
         if InStr("," Cfg.buttons ",", "," name ",")
-            btns.Push([LAYOUT_ICONS[i] "  " name, 104, ArrangeFromSwitcher.Bind(name), 1])
-    btns.Push(["⚙", 50, ShowSettings, 0])
-    btns.Push(["›", 50, (*) => Move(1), 0])
+            btns.Push({txt: name, lay: name, w: 116, fn: ArrangeFromSwitcher.Bind(name), acc: 1})
+    btns.Push({txt: "", ico: "gear", w: 52, fn: ShowSettings})
+    btns.Push({txt: "", ico: "next", w: 52, fn: (*) => Move(1)})
     total := -10
     for b in btns
-        total += b[2] + 10
-    k := Min(1, (GW - Px(40)) / Px(total))          ; passt nicht? Buttons etwas schmaler
-    bx := (GW - Round(Px(total) * k)) // 2, by := GH - Px(66), bh := Px(40)
+        total += b.w + 10
+    sc := Min(1, (GW - Px(40)) / Px(total))          ; passt nicht? Buttons etwas schmaler
+    bx := (GW - Px(total) * sc) / 2, by := GH - CanvasTop - Px(64), bh := Px(42)
+    BtnRects := [], HoverIdx := 0
     for b in btns {
-        bg := b[4] ? C_ACC : C_PILL
-        t := G.AddText("x" bx " y" by " w" Round(Px(b[2]) * k) " h" bh " Center +0x200 Background" bg, b[1])
-        t.OnEvent("Click", b[3])
-        RoundCtrl(t, bh)
-        Buttons[t.Hwnd] := {ctrl: t, bg: bg, hover: b[4] ? C_ACC_H : C_PILL_H}
-        bx += Round(Px(b[2] + 10) * k)
+        bw := Px(b.w) * sc
+        b.l := bx, b.t := by, b.r := bx + bw, b.b := by + bh
+        BtnRects.Push(b)
+        bx += Px(b.w + 10) * sc
     }
 
     G.Show("x" (ml + (mr - ml - GW) // 2) " y" (mt + (mb - mt - GH) // 2) " w" GW " h" GH)
@@ -181,8 +170,8 @@ ShowSwitcher() {
     Pos := Target - 1.5, AnimFrom := Pos, AnimT0 := A_TickCount
     SetTimer(Animate, 10)
     if Cfg.dim
-        for a in [40, 80, 115, 140] {
-            try WinSetTransparent(a, BD)
+        for a in [50, 95, 135, 160] {
+            DllCall("SetLayeredWindowAttributes", "ptr", BD.Hwnd, "uint", 0, "uchar", a, "uint", 2)
             Sleep 12
         }
 }
@@ -194,13 +183,19 @@ RoundCtrl(ctrl, r) {
 }
 
 HideSwitcher(*) {
-    global G, BD, Buttons, HoverBtn
+    global G, BD, Canvas, BtnRects, HoverIdx
     SetTimer(Animate, 0)
     if IsObject(G) {
         ClearThumbs()
+        try {
+            old := SendMessage(0x172, 0, 0, Canvas)   ; Bild vom Steuerelement lösen
+            if old
+                DllCall("DeleteObject", "ptr", old)
+        }
+        SceneFree()
         g2 := G, b2 := BD
-        G := 0, BD := 0
-        Buttons := Map(), HoverBtn := 0
+        G := 0, BD := 0, Canvas := 0
+        BtnRects := [], HoverIdx := 0
         g2.Destroy()
         try b2.Destroy()
     }
@@ -223,12 +218,16 @@ WM_MOUSEWHEEL(wParam, lParam, msg, hwnd) {
     return 0
 }
 
-; Klick auf eine Karte: Mitte = öffnen, Seite = dorthin drehen
+; Klick: Button ausführen, Mitte = öffnen, Seitenkarte = dorthin drehen
 OnMessage(0x201, WM_LBUTTONDOWN)
 WM_LBUTTONDOWN(wParam, lParam, msg, hwnd) {
     if !IsObject(G) || hwnd != G.Hwnd
         return
     x := lParam & 0xFFFF, y := (lParam >> 16) & 0xFFFF
+    if b := BtnAt(x, y) {
+        SetTimer(b.fn, -1)
+        return 0
+    }
     best := 0
     for c in CardRects
         if x >= c.l && x <= c.r && y >= c.t && y <= c.b && (!best || Abs(c.k) < Abs(best.k))
@@ -241,20 +240,25 @@ WM_LBUTTONDOWN(wParam, lParam, msg, hwnd) {
         Move(Round(best.k))
 }
 
+BtnAt(x, y) {
+    y -= CanvasTop
+    for b in BtnRects
+        if x >= b.l && x <= b.r && y >= b.t && y <= b.b
+            return b
+    return 0
+}
+
 ; Hover-Effekt für die Buttons
 OnMessage(0x200, WM_MOUSEMOVE)
 WM_MOUSEMOVE(wParam, lParam, msg, hwnd) {
-    global HoverBtn
-    if !IsObject(G)
+    global HoverIdx
+    if !IsObject(G) || hwnd != G.Hwnd
         return
-    b := Buttons.Has(hwnd) ? Buttons[hwnd] : 0
-    if b = HoverBtn
-        return
-    if HoverBtn
-        SetBg(HoverBtn, HoverBtn.bg)
-    if b
-        SetBg(b, b.hover)
-    HoverBtn := b
+    b := BtnAt(lParam & 0xFFFF, (lParam >> 16) & 0xFFFF)
+    if b != HoverIdx {
+        HoverIdx := b
+        Paint()
+    }
 }
 
 SetBg(b, color) {
@@ -346,15 +350,16 @@ Selected() {
 }
 
 UpdateText() {
+    global TitleStr, InfoStr
     w := Selected()
     if !w {
-        TitleText.Text := "Keine passenden Fenster"
-        SubText.Text := ""
-        return
+        TitleStr := "Keine passenden Fenster", InfoStr := ""
+    } else {
+        TitleStr := w.title
+        InfoStr := w.exe "   ·   " CurIdx() " / " Shown.Length
+            . (w.count > 1 ? "   ·   " w.count "× offen" : "") (w.min ? "   ·   minimiert" : "")
     }
-    TitleText.Text := w.title
-    SubText.Text := w.exe "   ·   " CurIdx() " / " Shown.Length
-        . (w.count > 1 ? "   ·   " w.count "× offen" : "") (w.min ? "   ·   minimiert" : "")
+    Paint()
 }
 
 Move(step) {
@@ -374,7 +379,7 @@ Animate() {
         SetTimer(Animate, 0)
         return
     }
-    t := Min((A_TickCount - AnimT0) / (Cfg.anim ? 280 : 1), 1)
+    t := Min((A_TickCount - AnimT0) / (Cfg.anim ? 300 : 1), 1)
     e := 1 - (1 - t) ** 3                ; weiches Abbremsen
     Pos := AnimFrom + (Target - AnimFrom) * e
     if t >= 1 {
@@ -390,6 +395,7 @@ Render() {
     n := Shown.Length
     CardRects := []
     vis := []
+    chrome := Cfg.style != "stapel"      ; Stapel: Karten liegen übereinander -> ohne Kopfzeile
     loop n {
         i := A_Index
         k := Mod(Mod(i - 1 - Pos, n) + n, n)
@@ -400,9 +406,28 @@ Render() {
             k -= n
         if !(gm := Geo(k, i, n))
             continue
-        c := {l: gm.cx - gm.w / 2, t: gm.cy - gm.h / 2, r: gm.cx + gm.w / 2, b: gm.cy + gm.h / 2
-            , k: k, a: gm.z, op: Round(Max(0, Min(255, gm.op))), w: Shown[i]}
-        c.dr := {l: c.l, t: c.t, r: c.r, b: c.b}
+        wi := Shown[i]
+        ; Karte genau so groß wie die Vorschau (+ Kopfzeile mit Symbol und Name)
+        bw := gm.w, bh := gm.h
+        hh := chrome ? Max(Px(16), bw * 0.075) : 0
+        pad := chrome ? Max(Px(5), bw * 0.022) : 0
+        sw := 16, sh := 10
+        if !wi.min && ThumbMap.Has(wi.hwnd)
+            sw := ThumbMap[wi.hwnd].sw, sh := ThumbMap[wi.hwnd].sh
+        else if !wi.min {
+            try {
+                WinGetPos(, , &ww, &wh, wi.hwnd)
+                if ww > 0 && wh > 0
+                    sw := ww, sh := wh
+            }
+        }
+        f := Min((bw - 2 * pad) / sw, (bh - hh - pad) / sh)
+        dw := sw * f, dh := sh * f
+        cw := dw + 2 * pad, ch := dh + hh + pad
+        l := gm.cx - cw / 2, t := gm.cy - ch / 2
+        c := {l: l, t: t, r: l + cw, b: t + ch, k: k, a: gm.z, w: wi, hh: hh, pad: pad
+            , op: Round(Max(0, Min(255, gm.op)))}
+        c.body := {l: l + pad, t: t + hh, r: l + pad + dw, b: t + hh + dh}
         CardRects.Push(c)
         vis.Push(c)
     }
@@ -420,44 +445,18 @@ Render() {
             if !c.w.min
                 RegisterThumb(c.w.hwnd)
     }
-
-    used := Map(), pool := 0, sel := 0
-    for c in vis {
-        if !sel || Abs(c.k) < Abs(sel.k)
-            sel := c
+    used := Map()
+    for c in vis
         if !c.w.min && ThumbMap.Has(c.w.hwnd) {
             used[c.w.hwnd] := true
-            c.dr := PlaceThumb(ThumbMap[c.w.hwnd], c)
-        } else if pool < IconPool.Length && c.op > 90 {
-            p := IconPool[++pool]
-            if p.path != c.w.path {
-                try p.pic.Value := "*Icon1 *w" Px(72) " *h" Px(72) " " (c.w.path != "" ? c.w.path : "shell32.dll")
-                p.path := c.w.path
-            }
-            sz := Px(72)
-            p.pic.Move(Round((c.l + c.r - sz) / 2), Round((c.t + c.b - sz) / 2))
-            p.pic.Visible := true
+            PlaceThumb(ThumbMap[c.w.hwnd], c.body, c.op)
         }
-    }
     for h, t in ThumbMap.Clone()
         if !used.Has(h) {
             DllCall("dwmapi\DwmUnregisterThumbnail", "ptr", t.id)
             ThumbMap.Delete(h)
         }
-    loop IconPool.Length - pool
-        IconPool[pool + A_Index].pic.Visible := false
-
-    ; blauer Rahmen um die Auswahl
-    if sel && Abs(sel.k) < 0.5 {
-        d := sel.dr, o := Px(6), th := Px(3)
-        l := Round(d.l) - o, t := Round(d.t) - o, w := Round(d.r - d.l) + 2 * o, h := Round(d.b - d.t) + 2 * o
-        FrameCtl[1].Move(l, t, w, th), FrameCtl[2].Move(l, t + h - th, w, th)
-        FrameCtl[3].Move(l, t, th, h), FrameCtl[4].Move(l + w - th, t, th, h)
-        for f in FrameCtl
-            f.Visible := true
-    } else
-        for f in FrameCtl
-            f.Visible := false
+    Paint()
 }
 
 ; Geometrie der vier Ansichten. k = Abstand zur Auswahl (kann Kommazahl sein)
@@ -498,12 +497,12 @@ Geo(k, i, n) {
         op := (230 + 25 * (1 - t)) * (a > 3 ? (3.5 - a) * 2 : 1)
         return {cx: bx, cy: by, w: 500 * sc * S, h: 315 * sc * S, op: op, z: a}
 
-    default:                             ; Karussell
-        if a >= 2.6
+    default:                             ; Karussell (Karten berühren sich nie)
+        if a >= 2.9
             return 0
-        sc := a <= 1 ? 1 - 0.4 * a : 0.6 - 0.2 * (a - 1)
-        dx := a <= 1 ? 400 * a : 400 + 190 * (a - 1)
-        op := a <= 1 ? 255 - 60 * a : 195 - 130 * (a - 1)
+        sc := a <= 1 ? 1 - 0.42 * a : 0.58 - 0.2 * (a - 1)
+        dx := a <= 1 ? 420 * a : 420 + 230 * (a - 1)
+        op := a <= 1 ? 255 - 55 * a : Max(0, 200 - 110 * (a - 1))
         return {cx: GW / 2 + (k < 0 ? -dx : dx) * S, cy: CY, w: 460 * sc * S, h: 290 * sc * S, op: op, z: a}
     }
 }
@@ -532,18 +531,251 @@ RegisterThumb(hwnd) {
     ThumbMap[hwnd] := {id: id, sw: sw, sh: sh}
 }
 
-PlaceThumb(t, c) {
-    bw := c.r - c.l, bh := c.b - c.t
+PlaceThumb(t, rc, op) {
+    bw := rc.r - rc.l, bh := rc.b - rc.t
     sc := Min(bw / t.sw, bh / t.sh)
     dw := Round(t.sw * sc), dh := Round(t.sh * sc)
-    l := Round(c.l + (bw - dw) / 2), tp := Round(c.t + (bh - dh) / 2)
+    l := Round(rc.l + (bw - dw) / 2), tp := Round(rc.t + (bh - dh) / 2)
     p := Buffer(48, 0)                   ; DWM_THUMBNAIL_PROPERTIES
     NumPut("uint", 0x1 | 0x4 | 0x8, p, 0) ; Lage | Deckkraft | sichtbar
     NumPut("int", l, "int", tp, "int", l + dw, "int", tp + dh, p, 4)
-    NumPut("uchar", c.op, p, 36)
+    NumPut("uchar", op, p, 36)
     NumPut("int", 1, p, 40)
     DllCall("dwmapi\DwmUpdateThumbnailProperties", "ptr", t.id, "ptr", p)
-    return {l: l, t: tp, r: l + dw, b: tp + dh}
+}
+
+; ===================================================================
+;  Zeichnen mit GDI+ (weiche, runde Karten, Schatten, Buttons)
+; ===================================================================
+global GdipToken := 0, SceneBmp := 0, SceneGfx := 0, SceneW := 0, SceneH := 0
+global FontCache := Map(), IconCache := Map(), TitleStr := "", InfoStr := ""
+global Canvas := 0, CanvasTop := 0, BtnRects := [], HoverIdx := 0
+
+GdipInit() {
+    global GdipToken
+    if GdipToken
+        return
+    DllCall("LoadLibrary", "str", "gdiplus", "ptr")
+    si := Buffer(24, 0)
+    NumPut("uint", 1, si)
+    tok := 0
+    DllCall("gdiplus\GdiplusStartup", "ptr*", &tok, "ptr", si, "ptr", 0)
+    GdipToken := tok
+}
+
+SceneInit(w, h) {
+    global SceneBmp, SceneGfx, SceneW, SceneH
+    SceneFree()
+    SceneW := w, SceneH := h
+    bmp := 0, gfx := 0
+    DllCall("gdiplus\GdipCreateBitmapFromScan0", "int", w, "int", h, "int", 0, "int", 0x26200A, "ptr", 0, "ptr*", &bmp)
+    DllCall("gdiplus\GdipGetImageGraphicsContext", "ptr", bmp, "ptr*", &gfx)
+    DllCall("gdiplus\GdipSetSmoothingMode", "ptr", gfx, "int", 4)
+    DllCall("gdiplus\GdipSetTextRenderingHint", "ptr", gfx, "int", 4)
+    DllCall("gdiplus\GdipSetPixelOffsetMode", "ptr", gfx, "int", 4)
+    DllCall("gdiplus\GdipSetInterpolationMode", "ptr", gfx, "int", 7)
+    SceneBmp := bmp, SceneGfx := gfx
+}
+
+SceneFree() {
+    global SceneBmp, SceneGfx
+    if SceneGfx
+        DllCall("gdiplus\GdipDeleteGraphics", "ptr", SceneGfx)
+    if SceneBmp
+        DllCall("gdiplus\GdipDisposeImage", "ptr", SceneBmp)
+    SceneBmp := 0, SceneGfx := 0
+}
+
+; ARGB aus "RRGGBB" und Deckkraft 0..255
+Argb(rgb, al := 255) => (Round(al) << 24) | Integer("0x" rgb)
+
+RRectPath(x, y, w, h, r) {
+    path := 0
+    DllCall("gdiplus\GdipCreatePath", "int", 0, "ptr*", &path)
+    r := Max(0.5, Min(r, w / 2, h / 2)), d := 2 * r
+    DllCall("gdiplus\GdipAddPathArc", "ptr", path, "float", x, "float", y, "float", d, "float", d, "float", 180, "float", 90)
+    DllCall("gdiplus\GdipAddPathArc", "ptr", path, "float", x + w - d, "float", y, "float", d, "float", d, "float", 270, "float", 90)
+    DllCall("gdiplus\GdipAddPathArc", "ptr", path, "float", x + w - d, "float", y + h - d, "float", d, "float", d, "float", 0, "float", 90)
+    DllCall("gdiplus\GdipAddPathArc", "ptr", path, "float", x, "float", y + h - d, "float", d, "float", d, "float", 90, "float", 90)
+    DllCall("gdiplus\GdipClosePathFigure", "ptr", path)
+    return path
+}
+
+FillRR(x, y, w, h, r, argb) {
+    if w <= 0 || h <= 0
+        return
+    br := 0
+    DllCall("gdiplus\GdipCreateSolidFill", "uint", argb, "ptr*", &br)
+    path := RRectPath(x, y, w, h, r)
+    DllCall("gdiplus\GdipFillPath", "ptr", SceneGfx, "ptr", br, "ptr", path)
+    DllCall("gdiplus\GdipDeletePath", "ptr", path)
+    DllCall("gdiplus\GdipDeleteBrush", "ptr", br)
+}
+
+StrokeRR(x, y, w, h, r, argb, width) {
+    pen := 0
+    DllCall("gdiplus\GdipCreatePen1", "uint", argb, "float", width, "int", 2, "ptr*", &pen)
+    path := RRectPath(x, y, w, h, r)
+    DllCall("gdiplus\GdipDrawPath", "ptr", SceneGfx, "ptr", pen, "ptr", path)
+    DllCall("gdiplus\GdipDeletePath", "ptr", path)
+    DllCall("gdiplus\GdipDeletePen", "ptr", pen)
+}
+
+Shadow(x, y, w, h, r, strength) {        ; weicher Schatten aus mehreren Schichten
+    loop 6 {
+        e := A_Index * Px(3)
+        FillRR(x - e, y - e + Px(8), w + 2 * e, h + 2 * e, r + e, Argb("000000", strength * (7 - A_Index) / 21 * 0.5))
+    }
+}
+
+GetFont(size, bold := false, face := "Segoe UI") {
+    size := Max(7, Round(size))
+    key := face "|" size "|" bold
+    if FontCache.Has(key)
+        return FontCache[key]
+    fam := 0, fnt := 0
+    if DllCall("gdiplus\GdipCreateFontFamilyFromName", "wstr", face, "ptr", 0, "ptr*", &fam) != 0
+        DllCall("gdiplus\GdipCreateFontFamilyFromName", "wstr", "Segoe UI", "ptr", 0, "ptr*", &fam)
+    DllCall("gdiplus\GdipCreateFont", "ptr", fam, "float", size, "int", bold ? 1 : 0, "int", 2, "ptr*", &fnt)
+    FontCache[key] := fnt
+    return fnt
+}
+
+; Text in ein Rechteck; align 0 = links, 1 = Mitte
+DrawText(txt, x, y, w, h, size, argb, bold := false, align := 1, face := "Segoe UI") {
+    if txt = "" || w <= 4
+        return
+    fmt := 0, br := 0
+    DllCall("gdiplus\GdipCreateStringFormat", "int", 0x1000, "int", 0, "ptr*", &fmt)
+    DllCall("gdiplus\GdipSetStringFormatAlign", "ptr", fmt, "int", align)
+    DllCall("gdiplus\GdipSetStringFormatLineAlign", "ptr", fmt, "int", 1)
+    DllCall("gdiplus\GdipSetStringFormatTrimming", "ptr", fmt, "int", 3)
+    DllCall("gdiplus\GdipCreateSolidFill", "uint", argb, "ptr*", &br)
+    rc := Buffer(16)
+    NumPut("float", x, "float", y, "float", w, "float", h, rc)
+    DllCall("gdiplus\GdipDrawString", "ptr", SceneGfx, "wstr", txt, "int", -1, "ptr", GetFont(size, bold, face), "ptr", rc, "ptr", fmt, "ptr", br)
+    DllCall("gdiplus\GdipDeleteBrush", "ptr", br)
+    DllCall("gdiplus\GdipDeleteStringFormat", "ptr", fmt)
+}
+
+AppIcon(path, size) {
+    bucket := size <= 16 ? 16 : size <= 24 ? 24 : size <= 32 ? 32 : size <= 48 ? 48 : size <= 64 ? 64 : 128
+    key := path "|" bucket
+    if IconCache.Has(key)
+        return IconCache[key]
+    h := 0, typ := 0
+    try h := LoadPicture(path != "" ? path : "shell32.dll", "Icon1 w" bucket " h" bucket, &typ)
+    if !h
+        try h := LoadPicture("shell32.dll", "Icon3 w" bucket " h" bucket, &typ)
+    IconCache[key] := h
+    return h
+}
+
+DrawIcon(path, x, y, size) {
+    if !(h := AppIcon(path, size))
+        return
+    hdc := 0
+    DllCall("gdiplus\GdipGetDC", "ptr", SceneGfx, "ptr*", &hdc)
+    DllCall("DrawIconEx", "ptr", hdc, "int", Round(x), "int", Round(y), "ptr", h, "int", Round(size), "int", Round(size), "uint", 0, "ptr", 0, "uint", 3)
+    DllCall("gdiplus\GdipReleaseDC", "ptr", SceneGfx, "ptr", hdc)
+}
+
+; kleines Layout-Symbol aus Rechtecken (wie in den Einstellungen)
+DrawLayoutIcon(name, x, y, w, h, argb) {
+    static R := Map(
+        "Auto",    [[0, 0, .47, 1], [.53, 0, 1, .46], [.53, .54, 1, 1]],
+        "Spalten", [[0, 0, .22, 1], [.26, 0, .48, 1], [.52, 0, .74, 1], [.78, 0, 1, 1]],
+        "Zeilen",  [[0, 0, 1, .3], [0, .35, 1, .65], [0, .7, 1, 1]],
+        "Raster",  [[0, 0, .47, .46], [.53, 0, 1, .46], [0, .54, .47, 1], [.53, .54, 1, 1]],
+        "Fokus",   [[0, 0, .6, 1], [.66, 0, 1, .3], [.66, .35, 1, .65], [.66, .7, 1, 1]],
+        "Mitte",   [[0, 0, .2, .46], [0, .54, .2, 1], [.26, 0, .74, 1], [.8, 0, 1, .46], [.8, .54, 1, 1]])
+    if !R.Has(name)
+        return
+    for q in R[name]
+        FillRR(x + q[1] * w, y + q[2] * h, (q[3] - q[1]) * w, (q[4] - q[2]) * h, Px(1.5), argb)
+}
+
+; Die ganze Szene neu zeichnen und ins Fenster bringen
+Paint() {
+    if !IsObject(G) || !SceneGfx
+        return
+    gx := SceneGfx, oy := CanvasTop
+    ; Hintergrund mit leichtem Verlauf
+    DllCall("gdiplus\GdipGraphicsClear", "ptr", gx, "uint", Argb(C_BG))
+    p1 := Buffer(8), p2 := Buffer(8), lb := 0
+    NumPut("int", 0, "int", 0, p1), NumPut("int", 0, "int", SceneH, p2)
+    DllCall("gdiplus\GdipCreateLineBrushI", "ptr", p1, "ptr", p2, "uint", Argb(C_BG), "uint", Argb("111113"), "int", 0, "ptr*", &lb)
+    DllCall("gdiplus\GdipFillRectangleI", "ptr", gx, "ptr", lb, "int", 0, "int", 0, "int", SceneW, "int", SceneH)
+    DllCall("gdiplus\GdipDeleteBrush", "ptr", lb)
+
+    ; Karten von hinten nach vorne
+    cards := CardRects.Clone()
+    SortByA(cards)
+    sel := 0
+    for c in cards
+        if !sel || Abs(c.k) < Abs(sel.k)
+            sel := c
+    rad := Px(14)
+    for c in cards {
+        l := c.l, t := c.t - oy, w := c.r - c.l, h := c.b - c.t
+        o := c.op
+        Shadow(l, t, w, h, rad, o * 0.9)
+        FillRR(l, t, w, h, rad, Argb("2C2C2E", o))
+        StrokeRR(l + 0.5, t + 0.5, w - 1, h - 1, rad, Argb("FFFFFF", o * 0.08), 1)
+        if c.hh {                        ; Kopfzeile: Symbol + Programmname
+            isz := c.hh * 0.58
+            DrawIcon(c.w.path, l + c.pad + 2, t + (c.hh - isz) / 2, isz)
+            DrawText(c.w.title, l + c.pad + isz + c.hh * 0.35, t, w - 2 * c.pad - isz - c.hh * 0.35, c.hh
+                , c.hh * 0.42, Argb("F2F2F7", o), false, 0)
+        }
+        bod := c.body
+        bl := bod.l, bt := bod.t - oy, bw2 := bod.r - bod.l, bh2 := bod.b - bod.t
+        FillRR(bl, bt, bw2, bh2, Px(6), Argb("1C1C1E", o))
+        if c.w.min || !ThumbMap.Has(c.w.hwnd) {   ; minimiert: großes Symbol statt Vorschau
+            isz := Min(bw2, bh2) * 0.42
+            DrawIcon(c.w.path, bl + (bw2 - isz) / 2, bt + (bh2 - isz) / 2 - isz * 0.12, isz)
+            DrawText("minimiert", bl, bt + (bh2 + isz) / 2, bw2, isz * 0.4, Max(Px(9), isz * 0.17), Argb("8E8E93", o))
+        }
+    }
+    ; Auswahl: leuchtender blauer Rahmen
+    if sel && Abs(sel.k) < 0.5 {
+        e := Px(5), l := sel.l - e, t := sel.t - oy - e, w := sel.r - sel.l + 2 * e, h := sel.b - sel.t + 2 * e
+        StrokeRR(l - Px(3), t - Px(3), w + Px(6), h + Px(6), rad + e + Px(3), Argb(C_ACC, 50), Px(6))
+        StrokeRR(l, t, w, h, rad + e, Argb(C_ACC), Px(3))
+    }
+
+    ; Titel und Info unter der Mitte
+    ty := CY + Px(175) - oy
+    DrawText(TitleStr, Px(80), ty, GW - Px(160), Px(38), Px(24), Argb("FFFFFF"), true)
+    DrawText(InfoStr, Px(80), ty + Px(38), GW - Px(160), Px(26), Px(14), Argb("8E8E93"))
+
+    ; Buttons
+    for b in BtnRects {
+        hov := HoverIdx = b
+        col := b.HasOwnProp("acc") ? (hov ? C_ACC_H : C_ACC) : (hov ? "48484A" : C_PILL)
+        bw := b.r - b.l, bh := b.b - b.t
+        FillRR(b.l, b.t, bw, bh, bh / 2, Argb(col))
+        StrokeRR(b.l + 0.5, b.t + 0.5, bw - 1, bh - 1, bh / 2, Argb("FFFFFF", 22), 1)
+        if b.HasOwnProp("ico") {
+            glyph := b.ico = "prev" ? Chr(0xE76B) : b.ico = "next" ? Chr(0xE76C) : Chr(0xE713)
+            DrawText(glyph, b.l, b.t, bw, bh, Px(15), Argb("FFFFFF"), false, 1, "Segoe MDL2 Assets")
+        } else if b.HasOwnProp("lay") {
+            iw := Px(18), ih := Px(13), tw := bw - iw - Px(26)
+            DrawLayoutIcon(b.lay, b.l + Px(14), b.t + (bh - ih) / 2, iw, ih, Argb("FFFFFF", 235))
+            DrawText(b.txt, b.l + iw + Px(20), b.t, tw, bh, Px(14), Argb("FFFFFF"), true, 0)
+        } else
+            DrawText(b.txt, b.l, b.t, bw, bh, Px(14), Argb("FFFFFF"))
+    }
+
+    ; ins Fenster
+    hbm := 0
+    DllCall("gdiplus\GdipCreateHBITMAPFromBitmap", "ptr", SceneBmp, "ptr*", &hbm, "uint", Argb(C_BG))
+    old := SendMessage(0x172, 0, hbm, Canvas)      ; STM_SETIMAGE
+    if old && old != hbm
+        DllCall("DeleteObject", "ptr", old)
+    cur := SendMessage(0x173, 0, 0, Canvas)        ; STM_GETIMAGE
+    if cur != hbm
+        DllCall("DeleteObject", "ptr", hbm)
 }
 
 ClearThumbs() {

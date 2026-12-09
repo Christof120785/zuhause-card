@@ -18,6 +18,14 @@ if A_Args.Length && A_Args[1] = "einstellungen" {
         WinGetPos(&x, &y, &w, &h, SG.Hwnd)
         Log("rect=" x "," y "," w "," h)
     }
+} else if A_Args.Length && A_Args[1] = "karussell" {
+    ShowSwitcher()
+    Sleep 1500
+    WinGetPos(&x, &y, &w, &h, G.Hwnd)
+    Log("panel=" x "," y "," w "," h " S=" S " karten=" CardRects.Length)
+    for c in CardRects
+        Log("  karte k=" Round(c.k, 2) " l=" Round(c.l) " r=" Round(c.r) " t=" Round(c.t) " b=" Round(c.b) " op=" c.op " min=" c.w.min)
+    Log("abdunkeln=" Cfg.dim " bd_alpha=" WinGetTransparent(BD))
 } else if A_Args.Length && A_Args[1] = "anordnen" {
     SetTimer(RunArrangeTest, -200)
 }
