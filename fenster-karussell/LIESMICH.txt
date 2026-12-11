@@ -1,0 +1,35 @@
+FENSTER-KARUSSELL
+=================
+
+Ein Fenster-Umschalter als Karussell und Fenster-Anordnen fuer Windows 10/11.
+Keine Installation und keine Adminrechte noetig.
+
+STARTEN
+1. Den ganzen Ordner "FensterKarussell" an einen festen Ort kopieren,
+   z. B. nach "Dokumente". (Nicht im Download-Ordner lassen.)
+2. Doppelklick auf FensterKarussell.exe.
+3. Beim ersten Start fragt das Programm, ob es automatisch mit Windows
+   starten soll. Das laesst sich spaeter jederzeit aendern:
+   Rechtsklick auf das gruene H unten rechts -> "Mit Windows starten".
+
+BEDIENUNG
+  Strg+Alt+Leertaste      Karussell oeffnen (Mausrad / Pfeiltasten drehen,
+                          Enter oder Klick oeffnet das Fenster, Tippen sucht)
+  Strg+Alt+A              alle Fenster nebeneinander anordnen
+  Strg+Alt+F              aktives Fenster gross, die anderen daneben
+  Strg+Alt+Pfeiltasten    aktives Fenster breiter / schmaler / hoeher / niedriger
+  Fensterrand ziehen      deine Groesse bleibt, die anderen ordnen sich neu an
+  Einstellungen           Zahnrad im Karussell oder Rechtsklick auf das H
+
+ENTFERNEN
+  Rechtsklick auf das H -> "Mit Windows starten" abhaken -> "Exit",
+  dann den Ordner loeschen.
+
+HINWEIS FUER IT / VIRENSCANNER
+  FensterKarussell.exe ist die unveraenderte, digital signierte
+  AutoHotkey-v2-Programmdatei (Herausgeber: AutoHotkey Foundation LLC),
+  nur umbenannt. Sie fuehrt die daneben liegende Textdatei
+  FensterKarussell.ahk aus, die man im Editor lesen kann.
+  Das Skript nutzt Tastenkuerzel, Fenster-Vorschauen (DWM) und
+  verschiebt Fenster; es greift nicht auf das Netzwerk zu.
+  AutoHotkey ist freie Software (GPLv2), siehe license.txt.

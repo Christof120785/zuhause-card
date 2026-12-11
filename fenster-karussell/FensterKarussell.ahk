@@ -56,7 +56,19 @@ A_IconTip := "Fenster-Karussell (Strg+Alt+Leertaste)"
 A_TrayMenu.Insert("1&", "Fenster-Karussell öffnen", (*) => ShowSwitcher())
 A_TrayMenu.Insert("2&", "Fenster anordnen", (*) => ArrangeVisible(Cfg.layout))
 A_TrayMenu.Insert("3&", "Einstellungen …", ShowSettings)
-A_TrayMenu.Insert("4&")
+A_TrayMenu.Insert("4&", "Mit Windows starten", ToggleAutostart)
+A_TrayMenu.Insert("5&")
+global StartupLnk := A_Startup "\FensterKarussell.lnk"
+if FileExist(StartupLnk)
+    A_TrayMenu.Check("Mit Windows starten")
+if IniRead(IniFile, "Allgemein", "Eingerichtet", 0) = 0 {      ; erster Start (z. B. bei Kollegen)
+    IniWrite(1, IniFile, "Allgemein", "Eingerichtet")
+    if !FileExist(StartupLnk)
+        && MsgBox("Das Fenster-Karussell läuft jetzt (grünes H unten rechts).`n`n"
+            . "Strg+Alt+Leertaste  öffnet das Karussell`nStrg+Alt+A  ordnet alle Fenster an`n`n"
+            . "Soll es automatisch mit Windows starten?", "Fenster-Karussell", "YesNo Iconi") = "Yes"
+        ToggleAutostart()
+}
 A_TrayMenu.Default := "Fenster-Karussell öffnen"
 A_TrayMenu.ClickCount := 1
 
@@ -81,6 +93,19 @@ Delete::CloseSel()
 ^d::CloseDuplicates()
 Esc::HideSwitcher()
 #HotIf
+
+; Autostart-Verknüpfung an/aus (Tray-Menü). Läuft das Skript als umbenannte
+; FensterKarussell.exe, findet AutoHotkey die gleichnamige .ahk von selbst.
+ToggleAutostart(*) {
+    if FileExist(StartupLnk) {
+        FileDelete(StartupLnk)
+        A_TrayMenu.Uncheck("Mit Windows starten")
+        return
+    }
+    same := A_ScriptFullPath = RegExReplace(A_AhkPath, "i)\.exe$", ".ahk")
+    FileCreateShortcut(A_AhkPath, StartupLnk, A_ScriptDir, same ? "" : '"' A_ScriptFullPath '"', "Fenster-Karussell")
+    A_TrayMenu.Check("Mit Windows starten")
+}
 
 SwitcherActive() {
     return IsObject(G) && WinActive("ahk_id " G.Hwnd)
