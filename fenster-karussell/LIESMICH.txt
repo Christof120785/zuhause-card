@@ -26,10 +26,15 @@ ENTFERNEN
   dann den Ordner loeschen.
 
 HINWEIS FUER IT / VIRENSCANNER
-  FensterKarussell.exe ist die unveraenderte, digital signierte
-  AutoHotkey-v2-Programmdatei (Herausgeber: AutoHotkey Foundation LLC),
-  nur umbenannt. Sie fuehrt die daneben liegende Textdatei
-  FensterKarussell.ahk aus, die man im Editor lesen kann.
-  Das Skript nutzt Tastenkuerzel, Fenster-Vorschauen (DWM) und
-  verschiebt Fenster; es greift nicht auf das Netzwerk zu.
-  AutoHotkey ist freie Software (GPLv2), siehe license.txt.
+  FensterKarussell.exe ist die unveraenderte Programmdatei von
+  AutoHotkey v2.0.33 (AutoHotkey64.exe, freie Software, autohotkey.com),
+  nur umbenannt. Sie ist nicht digital signiert; manche Virenscanner
+  melden AutoHotkey deshalb vorsorglich. Pruefsumme siehe unten.
+  Die Datei fuehrt die daneben liegende Textdatei FensterKarussell.ahk
+  aus, die man im Editor lesen kann. Das Skript nutzt Tastenkuerzel,
+  Fenster-Vorschauen (DWM) und verschiebt Fenster; es greift nicht auf
+  das Netzwerk zu. AutoHotkey ist freie Software (GPLv2), siehe license.txt.
+  Fuer den Einsatz auf Firmenrechnern bitte die IT um eine Ausnahme
+  (Datei-Hash oder Ordner) bitten.
+
+  SHA256 FensterKarussell.exe:
