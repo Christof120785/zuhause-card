@@ -49,6 +49,12 @@ Ansicht vom Flur (Treppe kommt von unten):
 - Gipskarton-Sturz über der 81er-Öffnung auf ca. 205–210 cm, Holzbohle über gesamte Schienenlänge
 - Nachteil: offene Tür steht vor dem Durchgang (71 cm)
 
+### Stand 6 – Dichtheit
+- Balken ragt nach innen → 98 cm Parkweg frei; Wandhöhe 241 cm → Schiene ok
+- Dichtung: Athmer „Rundumdicht Universal“ (4-seitig, für vor der Wand laufende Schiebetüren, Magnet-/Lippendichtung)
+  https://www.heinze.de/produktserie/tuerdichtungen-fuer-schiebetueren-rundumdicht-universal/22256756/1/
+- Budget-Variante: Bürstendichtung seitlich/oben + Bodenführung + Soft-Close, Tür überlappt 4–5 cm
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
