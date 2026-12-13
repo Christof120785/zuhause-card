@@ -97,6 +97,21 @@ Günstiger: Fichte/Kiefer-Leimholz statt Eiche (~-250 €).
 
 **Zum Vergleich: 1-flügelige Holzschiebetür Komplettset 900×2150** ~360–390 € (+ Dichtung) → ~500–700 € (versperrt Durchgang)
 
+### Stand 11 – Neu: links 40 cm Wand (mit Lichtschalter) → zweiseitig öffnen
+```
+ Wand 40 | Öffnung 81 | Wand 14 | Durchgang 71 | Balken
+ [LL]    |            |    [RR]...
+```
+**Variante A (Favorit): zweiseitiges Teleskop, 4 Flügel (je ~26 × 207 cm)**
+- je Seite 2 Flügel teleskopisch, Paket je Seite ~27 cm
+- links: 27 cm von 40 cm Wand belegt ✓ (Lichtschalter offen verdeckt → ggf. versetzen)
+- rechts: 14 cm Wand + ~13 cm Durchgang → **Durchgang bleibt ~58 cm frei**
+- Beschlag: 2 × zweiflügeliges Teleskopset gespiegelt bzw. Hersteller-Set „zweiseitig“ (anfragen)
+- Kosten geschätzt ~1.200–1.500 € Eigenbau
+
+**Variante B: doppelflügelige Schiebetür (2 × ~45 cm), z. B. Inova Komplettset Bauhaus ~494–726 €**
+- links zu knapp (45 > 40), rechts bleiben nur ~40 cm Durchgang → nicht empfohlen
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
