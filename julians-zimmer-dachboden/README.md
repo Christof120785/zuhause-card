@@ -17,6 +17,10 @@ Sammlung aller Maße und Berechnungen.
 - Laufschiene: 2 × Türblattbreite = **mind. 182 cm**
 - Platz über der Öffnung für Schiene/Blende: ca. 8–12 cm (je nach Beschlag)
 
+### Idee (Stand 2)
+- Oberen Bereich mit Gipskarton schließen (Sturz) → Öffnung niedriger → Standard-Türblatt möglich
+- Breite: evtl. nur bis ca. 85 cm Öffnungs-/Parkweg möglich – noch zu klären
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
