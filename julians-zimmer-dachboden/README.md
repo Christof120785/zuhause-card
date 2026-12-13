@@ -112,6 +112,14 @@ Günstiger: Fichte/Kiefer-Leimholz statt Eiche (~-250 €).
 **Variante B: doppelflügelige Schiebetür (2 × ~45 cm), z. B. Inova Komplettset Bauhaus ~494–726 €**
 - links zu knapp (45 > 40), rechts bleiben nur ~40 cm Durchgang → nicht empfohlen
 
+### Stand 12 – Doppelflügelig 2 × ~42 cm (Eigenbau)
+- Inova doppelflügelig gibt es nur ab 2 × 755 mm (1510×2035) → zu breit, Röhrenspan nicht kürzbar
+- Eigenbau: Schiebetürbeschlag doppelflügelig (~50–150 €) + 2 Leimholz-Türblätter je ~42 × 207 cm
+- Links: 42 cm Blatt auf 40 cm Wand → offen ragt es ~2–3 cm in die Öffnung (Durchgang ~78 cm)
+- Rechts: 14 cm Wand + ~28 cm Durchgang belegt → **Durchgang bleibt ~43 cm**
+- Kosten ~450–600 € (Eiche 40 mm), mit Fichte günstiger
+- Vergleich: 4-Flügel-Teleskop → Durchgang ~58 cm, ~1.200–1.500 €
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
