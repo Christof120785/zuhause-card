@@ -34,6 +34,21 @@ Sammlung aller Maße und Berechnungen.
 - Falls das die gesamte Wand rechts der Öffnung ist → kein Parkplatz für Schiebetür an der Wand
 - Optionen: Schiene über das Wandstück hinaus verlängern (Deckenmontage am Gipskarton-Sturz) oder Falttür
 
+### Stand 5 – Parkweg nach rechts geklärt
+Ansicht vom Flur (Treppe kommt von unten):
+```
+ dunkle Wand | Öffnung 81 | Wand 14 | Durchgang 71 | Balken
+             |<--- 81 --->|<-------- 85 ---------->|
+                          |<-------- ca. 98 (bis Geländer/Anschlag) -->|
+```
+- Parkweg rechts: 85 cm bis Balken, max. ca. 98 cm
+- Regel: Parkweg = Türblattbreite + ca. 2–3 cm Stopper
+- **Türblatt 88–90 cm** (Überlappung 3,5–4,5 cm je Seite) → braucht ca. 91–93 cm → passt nur, wenn Tür am Balken vorbeilaufen kann (98 cm)
+- Wenn nur 85 cm: Türblatt max. ca. 83–85 cm (Überlappung nur 1–2 cm, knapp)
+- Laufschiene ca. 180–185 cm (auf Maß kürzen), durchgehend über Öffnung + Wandstück + Durchgang
+- Gipskarton-Sturz über der 81er-Öffnung auf ca. 205–210 cm, Holzbohle über gesamte Schienenlänge
+- Nachteil: offene Tür steht vor dem Durchgang (71 cm)
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
