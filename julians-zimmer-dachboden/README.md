@@ -82,6 +82,21 @@ Anfrage: Dreh-Falttür, lichte Öffnung 81 × ca. 205 cm (nach Gipskarton-Sturz)
   https://shop.tischlersache.at/schiebetuerbeschlaege/helm-73-teleskopset-holz-dreifluegelig-bis-80-kg
 - Türblätter 3 × ca. 34 × 207 cm, 40 mm, Tischler (Eiche furniert)
 
+### Stand 10 – Kosten Eigenbau (Recherche 13.12.2026, ~ = geschätzt)
+**Teleskop 3-flügelig, Eigenbau**
+| Posten | Preis |
+|---|---|
+| HELM 73 Teleskopset Holz (006613) | 472–570 € |
+| Laufschienen HELM 73 (separat) | ~100–200 € (Preis anfragen) |
+| 3 Türblätter Leimholz Eiche 40 mm, ~2,1 m² × 189,50 €/m² | ~400 € (+ Zuschnitt) |
+| Griffe, Bürstendichtung, Öl/Lack | ~80–120 € |
+| Sturz: Gipskarton, Profile, Holzbohle | ~60–100 € |
+| **Summe** | **~1.100–1.400 €** |
+
+Günstiger: Fichte/Kiefer-Leimholz statt Eiche (~-250 €).
+
+**Zum Vergleich: 1-flügelige Holzschiebetür Komplettset 900×2150** ~360–390 € (+ Dichtung) → ~500–700 € (versperrt Durchgang)
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
