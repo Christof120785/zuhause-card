@@ -29,6 +29,11 @@ Sammlung aller Maße und Berechnungen.
 - Alternative bei zu kurzer Wand rechts: Teleskop-Schiebetür (2 Flügel)
 - Bilder: `bilder/`
 
+### Stand 4 – Messung Wandstück (Bild 3)
+- Wandstück mit Lichtschalter: ca. **14 cm** breit (Zollstock), Höhe 241 cm
+- Falls das die gesamte Wand rechts der Öffnung ist → kein Parkplatz für Schiebetür an der Wand
+- Optionen: Schiene über das Wandstück hinaus verlängern (Deckenmontage am Gipskarton-Sturz) oder Falttür
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
