@@ -72,6 +72,12 @@ Empfehlung: Drehfalttür bzw. Falttür mit festen Holzflügeln in Zarge, ggf. So
 4. Konold Falttüren (jede Holzart): https://tueren.holzschwab.de/konold-turen-gesamtkatalog/35694981/162
 Anfrage: Dreh-Falttür, lichte Öffnung 81 × ca. 205 cm (nach Gipskarton-Sturz), mit Zarge, Dichtung, Absenkdichtung, Eiche furniert.
 
+### Stand 9 – Teleskop-Schiebetür (versetzt, ineinander)
+- 2 Flügel à ~46 cm → Paket rechts ~47 cm → Durchgang bleibt ~38 cm (zu schmal)
+- 3 Flügel à ~32 cm → Paket rechts ~33 cm → Durchgang bleibt ~52 cm (seitlich passierbar)
+- Beschlag z. B. Teufelbeschlag VARIANT Teleskop: https://www.glasundbeschlag.de/media/mediamanagment/herstellersystem-pdfs/teufelbeschlag-variant-teleskop-schiebetuersystem-flyer.pdf
+- Dichtheit: mäßig (Spalte zwischen den Flügeln), Bürstendichtungen möglich
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
