@@ -21,6 +21,14 @@ Sammlung aller Maße und Berechnungen.
 - Oberen Bereich mit Gipskarton schließen (Sturz) → Öffnung niedriger → Standard-Türblatt möglich
 - Breite: evtl. nur bis ca. 85 cm Öffnungs-/Parkweg möglich – noch zu klären
 
+### Stand 3 – Entscheidung
+- Öffnungsrichtung: **nach rechts** (links = Treppe/Nachbarraum, nicht möglich)
+- Lichtschalter auf der Parkseite wird ggf. versetzt
+- Plan: Gipskarton-Sturz auf ca. 205 cm lichte Höhe, darin Holzbohle für Laufschiene
+- Türblatt ca. 90–95 × 210 cm, Laufschiene ca. 190–200 cm
+- Alternative bei zu kurzer Wand rechts: Teleskop-Schiebetür (2 Flügel)
+- Bilder: `bilder/`
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
