@@ -65,6 +65,13 @@ Ansicht vom Flur (Treppe kommt von unten):
 | **Drehfalttür 2 feste Flügel + Zarge** | ~10 cm in Öffnung, schwenkt ~42 cm | **ja** | **gut** (Anschlag + Dichtung) |
 Empfehlung: Drehfalttür bzw. Falttür mit festen Holzflügeln in Zarge, ggf. Sonderbau Tischler.
 
+### Stand 8 – Hochwertige Drehfalttür: Anbieter
+1. **Küffner Raumspartür** (Dreh-Falttür, Standardzarge, furniert/HPL) – Favorit: https://kueffner.de/raumspartueren
+2. Knoll's Raumspartür (auch in vorhandene Zargen): https://www.knoll-tueren.de/knoll-s-raumspart%C3%BCr--knoll-gmbh.html
+3. Falttüren aus Holz (massiv Kiefer, nach Maß): https://www.falttuer-aus-holz.de/index.php
+4. Konold Falttüren (jede Holzart): https://tueren.holzschwab.de/konold-turen-gesamtkatalog/35694981/162
+Anfrage: Dreh-Falttür, lichte Öffnung 81 × ca. 205 cm (nach Gipskarton-Sturz), mit Zarge, Dichtung, Absenkdichtung, Eiche furniert.
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
