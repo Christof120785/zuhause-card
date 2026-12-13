@@ -120,6 +120,19 @@ Günstiger: Fichte/Kiefer-Leimholz statt Eiche (~-250 €).
 - Kosten ~450–600 € (Eiche 40 mm), mit Fichte günstiger
 - Vergleich: 4-Flügel-Teleskop → Durchgang ~58 cm, ~1.200–1.500 €
 
+### Stand 13 – Teleskop-Beschläge 2-flügelig (Holz), Preise 13.12.2026
+| Hersteller/Set | Preis | Hinweis |
+|---|---|---|
+| HELM 73 zweiflügelig (Tischlersache AT) | 339,86 € | bis 80 kg, Deckenmontage |
+| HELM 73 zweiflügelig (Schreinersache DE) | ab 347,99 € | |
+| HELM 140 zweiflügelig | 337,29 € | |
+| HELM 150 Zubehörgarnitur | Liste 289 € | 30–50 mm |
+| HAWA Junior 80/Z Telescopic 80/2 (Schachermayer) | 358,40 € | 2-flg, 80 kg |
+| dormakaba MUTO Comfort/Premium Telescopic 80 | anfragen | Premium, Soft-Close |
+Schienen meist extra.
+
+**Kombi-Idee:** links 1 normaler Flügel ~40 cm (einfacher Beschlag), rechts 2-flg Teleskop (2 × ~25 cm) → Paket rechts ~26 cm → Durchgang ~59 cm frei. Hardware ~400–500 €.
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
