@@ -78,6 +78,10 @@ Anfrage: Dreh-Falttür, lichte Öffnung 81 × ca. 205 cm (nach Gipskarton-Sturz)
 - Beschlag z. B. Teufelbeschlag VARIANT Teleskop: https://www.glasundbeschlag.de/media/mediamanagment/herstellersystem-pdfs/teufelbeschlag-variant-teleskop-schiebetuersystem-flyer.pdf
 - Dichtheit: mäßig (Spalte zwischen den Flügeln), Bürstendichtungen möglich
 
+- Zimmertür-Beschlag Holz 3-flügelig: HELM 73 Teleskopset (bis 80 kg, Türstärke 30–40 mm, 50 mm Überlappung):
+  https://shop.tischlersache.at/schiebetuerbeschlaege/helm-73-teleskopset-holz-dreifluegelig-bis-80-kg
+- Türblätter 3 × ca. 34 × 207 cm, 40 mm, Tischler (Eiche furniert)
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
