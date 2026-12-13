@@ -55,6 +55,16 @@ Ansicht vom Flur (Treppe kommt von unten):
   https://www.heinze.de/produktserie/tuerdichtungen-fuer-schiebetueren-rundumdicht-universal/22256756/1/
 - Budget-Variante: Bürstendichtung seitlich/oben + Bodenführung + Soft-Close, Tür überlappt 4–5 cm
 
+### Stand 7 – Alternativen, damit der Durchgang (71 cm) frei bleibt
+| Variante | Parkpaket | Durchgang frei | Dicht |
+|---|---|---|---|
+| Schiebetür 1-flügelig (90 cm) | 90 cm rechts | nein (ganz zu) | gut mit Athmer |
+| Teleskop 2-flügelig (2×~45) | ~47 cm rechts | ~38 cm (zu schmal) | mäßig |
+| Teleskop 3-flügelig (3×~30) | ~33 cm rechts | ~52 cm (knapp) | mäßig |
+| Falttür Kunststoff (Wohnwagen-Prinzip) | ~12 cm in der Öffnung | ja | schlecht |
+| **Drehfalttür 2 feste Flügel + Zarge** | ~10 cm in Öffnung, schwenkt ~42 cm | **ja** | **gut** (Anschlag + Dichtung) |
+Empfehlung: Drehfalttür bzw. Falttür mit festen Holzflügeln in Zarge, ggf. Sonderbau Tischler.
+
 ### Offene Punkte
 - [ ] Wandbreite links / rechts neben der Öffnung (bis Dachschräge / Ecke / Steckdose / Schalter)
 - [ ] Ab welcher Höhe beginnt die Dachschräge auf der Parkseite?
