@@ -37,6 +37,8 @@ nie in das Repo.
 python backend\main.py
 ```
 
+Oder einfacher: Doppelklick auf `Start.cmd`. Das Fenster muss offen bleiben, solange Jarvis läuft.
+
 Dann `http://localhost:8765` in Chrome öffnen. Auf `localhost` erlaubt Chrome das Mikrofon
 ohne https.
 
