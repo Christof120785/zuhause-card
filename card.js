@@ -2,7 +2,7 @@
 // Alle Geräte stehen in der Dashboard-Konfiguration (type: custom:zuhause-card), nicht in dieser Datei.
 // Leere Einträge sind vorbereitet und zeigen "noch nicht verbunden".
 // Räume, Licht, Jalousien, Heizung und Szenen kommen automatisch aus den Bereichen in Home Assistant.
-const VERSION = '2.48.31';
+const VERSION = '2.48.32';
 
 // Die App lässt die Seite im Hintergrund offen. Beim Zurückkehren prüfen, ob es eine neue Version gibt, und dann neu laden.
 if (!window.__zuhauseUpd) {
@@ -1097,13 +1097,13 @@ class ZuhauseCard extends HTMLElement {
   _pct(s) { return s.attributes.brightness != null ? Math.round(s.attributes.brightness / 2.55) : null; }
   // Räume nur mit Wandthermostat (z. B. Büro, Bad unten) kennen kein Boost: dort stellt die Karte für die Boost-Zeit die Höchsttemperatur ein
   // und danach wieder den vorherigen Wert (gemerkt in input_text.zuhause_boost_alt). Räume mit Heizkörperthermostat nutzen den echten Boost.
-  _areaOf(id) { const h = this._hass, e = (h.entities || {})[id] || {}; return e.area_id || ((h.devices || {})[e.device_id] || {}).area_id || ''; }
+  _areaIdOf(id) { const h = this._hass, e = (h.entities || {})[id] || {}; return e.area_id || ((h.devices || {})[e.device_id] || {}).area_id || ''; }
   _soft(s) {
     if (!s || !s.entity_id.startsWith('climate.')) return false;
     const a = s.attributes;
     if ((a.preset_modes || []).length || a.max_temp == null || a.temperature == null || !(a.hvac_modes || []).includes('heat')) return false;
-    const ar = this._areaOf(s.entity_id); if (!ar) return false;
-    return !Object.values(this._hass.states).some(x => x.entity_id.startsWith('climate.') && (x.attributes.preset_modes || []).includes('boost') && this._areaOf(x.entity_id) === ar);
+    const ar = this._areaIdOf(s.entity_id); if (!ar) return false;
+    return !Object.values(this._hass.states).some(x => x.entity_id.startsWith('climate.') && (x.attributes.preset_modes || []).includes('boost') && this._areaIdOf(x.entity_id) === ar);
   }
   _boosting(s) { return s.attributes.preset_mode === 'boost' || (this._soft(s) && +s.attributes.temperature >= +s.attributes.max_temp); }
   _canBoost(s) { return (s.attributes.preset_modes || []).includes('boost') || this._soft(s); }
